@@ -8,8 +8,8 @@ export default function UserPage() {
         firstName: '',
         lastName: '',
         department: '',
-        isSupervisor: false, //matches the checkbox from your login/signup mock-up
-        isClockedIn: false,
+        isSupervisor: null, //matches the checkbox from your login/signup mock-up
+        isClockedIn: null,
     });
 
     //Mock hour history state
@@ -25,10 +25,11 @@ export default function UserPage() {
                 <div>
                     <h3 style={{ margin: '0 0 5px 0' }}>{user.firstName} {user.lastName}</h3>
                     <p style={{ margin: '0', color: 'rgba(250, 250, 250, 250)' }}>
-                        Department: {user.department} {user.isSupervisor && '(Supervisor)'}
+                        Department: {user.department} {user.isSupervisor && '(Supervisor)'} <br />
+                        Supervisor: {user.isSupervisor ? 'Yes' : 'No'}
                     </p>
                 </div>
-                <button style={{ padding: '8px 12px', background: '#5e5b5b', border:'none', borderRadius: '4px', cursor: 'pointer'}}>
+                <button style={{ padding: '8px 12px', background: '#5e5b5b', border:'none', borderRadius: '4px', cursor: 'pointer', marginLeft: 'auto'}}>
                     Log Out
                 </button>
             </div>
