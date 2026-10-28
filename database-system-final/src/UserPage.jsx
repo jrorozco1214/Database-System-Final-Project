@@ -1,7 +1,20 @@
-import { useState} from 'react';
+import {useState} from 'react';
+import {useEffect} from 'react';
+
 
 export default function UserPage() {
     const [activeTab, setActiveTab] = useState('punch');
+
+    // Timer for displaying the real time logic not actually displaying it
+    const [now, setNow] = useState(new Date());
+
+    useEffect(() => {
+        const timer = setInterval(() => setNow(new Date()), 1000);
+        return () => clearInterval(timer);
+    }, []);
+
+    const date = now.toLocaleDateString();
+    const time = now.toLocaleTimeString();
 
     const [user, setUser] = useState({
         id: null,
@@ -19,19 +32,23 @@ export default function UserPage() {
     ]);
 
     return (
-        <div style={{ padding: '2rem', fontFamily: 'Arial, sans-serif', maxWidth: '800px', margin: '0 auto' }}>
+        <div style={{ padding: '2rem', fontFamily: 'Arial, sans-serif', width: '100%', boxSizing: 'border-box' }}>
             {/* Dynamic User Profile Header */}
-            <div style ={{ background: 'rgba(0, 0, 0, 0)', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem', display: 'flex', justfiyContent: 'space-between', alignItems: 'center'}}>
-                <div>
-                    <h3 style={{ margin: '0 0 5px 0' }}>{user.firstName} {user.lastName}</h3>
-                    <p style={{ margin: '0', color: 'rgba(250, 250, 250, 250)' }}>
-                        Department: {user.department}<br/>
-                        Supervisor: {user.isSupervisor && '(Supervisor)'}
-                    </p>
+            <div style={{ width: '100%', boxSizing: 'border-box', marginBottom: '1.5rem' }}>
+                <h1 style={{ margin: '0 0 1rem 0', textAlign: 'left' }}>(C)Lock-In</h1>
+                <hr style={{ width: 'calc(100% + 4rem)', margin: '0 0 1rem -2rem', border: 0, borderTop: '1px solid currentColor' }} />
+                <div style={{ width: '100%', textAlign: 'right' }}>
+                    <div>
+                        <h3 style={{ margin: '0 0 5px 0' }}>{user.firstName} {user.lastName}</h3>
+                        <p style={{ margin: 0, color: 'rgba(250, 250, 250, 250)' }}>
+                            First Name: {user.firstName}<br />
+                            Last Name: {user.lastName}<br />
+                            Department: {user.department}<br />
+                            {date}<br />
+                            {time}
+                        </p>
+                    </div>
                 </div>
-                <button style={{ padding: '8px 12px', background: '#5e5b5b', border:'none', borderRadius: '4px', cursor: 'pointer', marginLeft: 'auto'}}>
-                    Log Out
-                </button>
             </div>
 
             {/* Navigation Sub-Tabs */}
