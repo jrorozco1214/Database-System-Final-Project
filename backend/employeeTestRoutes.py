@@ -4,7 +4,7 @@ from models import db, EmployeeTest, format_EmployeeTest
 
 #----------------important-------------------------------
 employeeTestAPI = Blueprint('employeeTest', __name__) #this is our route that will be connected to app.py
-#the employeeTestAPI is used in place of the routes
+#the employeeTestAPI is used in place of the app routes
 #--------------------------------------------------------
 
 #--------------------------------Where the backend routes and functions start-------------------------------
@@ -40,7 +40,7 @@ def getAEmployees(employeeId):
     employee = db.get_or_404(EmployeeTest, employeeId)
     #employee = db.session.execute(db.select(EmployeeTest).filter_by(employeeId = employeeID)).scalar_one()
     #employee = EmployeeTest.query.filter_by(employeeId = employeeId).one() #the id from teh function will be teh EmployeeTest databaseID
-    formatedEmployee = format_EmployeeTest(employee)
+    formatedEmployee = format_EmployeeTest(employee) #you have to format the employee because the obejct is not json serializiable
 
     return {"Single Employee": formatedEmployee}
 

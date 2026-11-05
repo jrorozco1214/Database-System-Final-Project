@@ -12,7 +12,7 @@ class EmployeeTest(db.Model): #this is where you will create the tables, the () 
         self.firstName = firstName
         self.lastName = lastName
 
-def format_EmployeeTest(employeeInfo): #python just assume the object type, we can specify the type of object to pass when doing these static object methods?
+def format_EmployeeTest(employeeInfo): #python just assume the object type, this will format your object for jsons in the database
     return {
 
         "employeeId": employeeInfo.employeeId,
@@ -22,16 +22,30 @@ def format_EmployeeTest(employeeInfo): #python just assume the object type, we c
 
 #class for Employee Entity
 class Employee(db.Model):
-
+    
     __tablename__ = "Employee"
     employeeId = db.Column(db.Integer, primary_key=True)
     firstName = db.Column(db.String(50), nullable = False)
     lastName = db.Column(db.String(50), nullable = False)
-    userName = db.Column(db.string(50), nullable=False)
+    userName = db.Column(db.String(100), nullable=False)
     password = db.Column(db.String(50), nullable=False)
-    hourlyRate = db.Column(db.Float, nullable=False)
+    hourlyRate = db.Column(db.Float)
+    
+    #foreign keys
+    departmentId = db.Column(db.Integer) #db.ForeignKey('Department.departmentId'))
 
-    #departmentId = db.Column(db.Integer, db.ForeignKey('')) #will put the foreign key of the table name
+#jsonifying function for Employee
+def format_Employee(employeeInfo): #this will serialize the information to a json
+    return {
+
+        "employeeId": employeeInfo.employeeId,
+        "firstName": employeeInfo.firstName,
+        "lastName": employeeInfo.lastName,
+        "userName": employeeInfo.userName,
+        "password": employeeInfo.password,
+        "hourlyRate": employeeInfo.hourlyRate,
+        "departmentId": employeeInfo.departmentId #foreign key
+    }
 
 class timeRecord(db.Model):
 
@@ -47,31 +61,66 @@ class timeRecord(db.Model):
     approverId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
     scheduleId = db.Column(db.Integer, db.ForeignKey("Schedule.scheduleId"))
 
+#jsonifying function for Time Record
+def format_Time_Record(timeRecord):
+    return{
+
+        "recordId": timeRecord.recordId,
+        "clockIn": timeRecord.clockIn,
+        "clockOut": timeRecord.clockOut,
+        "status": timeRecord.status,
+        "dateApproved": timeRecord.dateApproved,
+        "employeeId": timeRecord.employeeId, #foreign key
+        "approvedId": timeRecord.approverId, #foreign key
+        "scheduleId": timeRecord.scheduleId #foreign key
+    }
+
 class Schedule(db.Model):
 
     __tablename__ = "Schedule"
-    scheduleId = db.Column(db.Integer)
+    scheduleId = db.Column(db.Integer, primary_key = True)
     date = db.Column(db.String(15))
     startTime = db.Column(db.String(15))
     endTime = db.Column(db.String(15))
 
     #foregin keys
     employeeId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
-    #creatorId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId")) I dont think we need this
+    creatorId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId")) #I dont think we need this
+
+#jsonifying function for Schedule
+def format_Schedule(schedule):
+    return {
+
+        "scheduleId": schedule.scheduleId,
+        "date": schedule.date,
+        "startTime": schedule.startTime,
+        "endTime": schedule.endTime,
+        "employeeId": schedule.employeeId, #foreign key
+        "creatorId": schedule.creatorId #foreign key
+    }
 
 class Department(db.Model):
 
     __tablename__ = "Department"
-    departmentId = db.Column(db.Integer)
+    departmentId = db.Column(db.Integer, primary_key = True)
     departmentName = db.Column(db.String(15))
     
     #foreign key
     supervisorId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
 
+#jsonifying function for Department
+def format_Department(department):
+    return {
+
+        "departmentId": department.departmentId,
+        "departmentName": department.departmentName,
+        "supervisorId": department.supervisorId #foreign key
+    }
 
 class requestTimeOff(db.Model):
+
     __tablename__ = "RequestTimeOff"
-    requestId = db.Column(db.Integer)
+    requestId = db.Column(db.Integer, primary_key = True)
     startDate = db.Column(db.String(15))
     endDate = db.Column(db.String(15))
     dateRequested = db.Column(db.String(15))
@@ -79,6 +128,20 @@ class requestTimeOff(db.Model):
     dateDecided = db.Column(db.String(15))
     status = db.Column(db.String(15))
 
-    #foreign key
+    #foreign keys
     employeeId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
     approverId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
+
+def format_Request_Time_Off(timeOff):
+    return {
+
+        "requestId": timeOff.requestId,
+        "startDate": timeOff.startDate,
+        "endDate": timeOff.endDate,
+        "dateRequested": timeOff.dateRequested,
+        "typeRequested": timeOff.typeRequested,
+        "dateDecided": timeOff.dateDecided,
+        "status": timeOff.status,
+        "employeeId": timeOff.employeeId, #foreign key
+        "approverId": timeOff.approverId #foreign key
+    }

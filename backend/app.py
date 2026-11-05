@@ -1,6 +1,7 @@
 from flask import Flask, request
 from flask_sqlalchemy import SQLAlchemy
 from employeeTestRoutes import employeeTestAPI
+from employeeRoutes import employeeAPI
 from models import db
 
 app = Flask(__name__)
@@ -12,6 +13,7 @@ db.init_app(app)
 
 #-------------blueprint route that is connected in employeeRoutes----------------
 app.register_blueprint(employeeTestAPI)
+app.register_blueprint(employeeAPI)
 #---------------------------------------------------
 
 @app.route('/')
@@ -19,6 +21,7 @@ def test():
     return "hi" #this is used for the front to view?????
 
 if __name__ == "__main__":
+    app.debug = True
     app.run()
 
 
