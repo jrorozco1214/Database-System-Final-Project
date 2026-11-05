@@ -8,7 +8,7 @@ export default function LoginPage({ onLoginSuccess }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    const mockUser = {
+    const mockUser = { //this is where we would make a call to verify if the user is there or not then we would redirect to the inside of the program
       id: null,
       username: username,
       role: null,
@@ -30,7 +30,7 @@ export default function LoginPage({ onLoginSuccess }) {
           <input 
             type="text" 
             value={username} 
-            onChange={(e) => setUsername(e.target.value)} 
+            onChange={(e) => setUsername(e.target.value)}
             placeholder="Username" 
             required 
           />
@@ -46,8 +46,7 @@ export default function LoginPage({ onLoginSuccess }) {
             required 
           />
         </div>
-
-        <button type="submit" className="login-btn">Log In</button>
+        <button type="submit" className="login-btn">Log In</button> 
       </form>
     </div>
   );
