@@ -40,7 +40,7 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
         console.log(mockUser)
 
         
-        //onCreateAccountSuccess(mockUser);
+        onCreateAccountSuccess(mockUser);
 
     };
 
