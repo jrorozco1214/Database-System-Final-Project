@@ -2,7 +2,9 @@ from flask import Flask, request
 from flask_sqlalchemy import SQLAlchemy
 from employeeTestRoutes import employeeTestAPI
 from employeeRoutes import employeeAPI
+from timeRecordRoutes import timeRecordAPI
 from models import db
+from flask_cors import CORS
 
 app = Flask(__name__)
 
@@ -10,10 +12,12 @@ app.config["SQLALCHEMY_DATABASE_URI"] = 'postgresql://postgres:Cosmo1921!@localh
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
+CORS(app)
 
 #-------------blueprint route that is connected in employeeRoutes----------------
 app.register_blueprint(employeeTestAPI)
 app.register_blueprint(employeeAPI)
+app.register_blueprint(timeRecordAPI)
 #---------------------------------------------------
 
 @app.route('/')

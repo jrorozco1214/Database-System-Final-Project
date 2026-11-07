@@ -1,29 +1,36 @@
 import { useState } from 'react'
 import './CreateAccount.css'
+import axios from "axios"
+
+const baseUrl = "http://127.0.0.1:5000"
+
 
 export default function CreateAccount({ onCreateAccountSuccess}) {
 
-    const [username, setUsername] = useState('')
+    const [userName, setUsername] = useState('')
     const [password, setPassword] = useState('')
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
     const [department, setDepartment] = useState('')
-
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         const mockUser = {
             //id: null,
-            username: username,
+            userName: userName,
             password: password,
             firstName: firstName,
             lastName: lastName,
-            department: department
+            //department: department
         };
 
+        const data = await axios.post('http://127.0.0.1:5000/Employee', mockUser)
+
+        console.log("Data was sent")
+
         console.log('Creating account with the following details:');
-        console.log('Username:', username);
+        console.log('Username:', userName);
         console.log('Password:', password);
         console.log('First Name:', firstName);
         console.log('Last Name:', lastName);
@@ -45,7 +52,7 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
                     <label>Username:</label>
                     <input
                         type="text"
-                        value={username}
+                        value={userName}
                         onChange={(e) => setUsername(e.target.value)}
                         required
                     />
@@ -81,7 +88,7 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
                     />
                 </div>
 
-                <div className="input-group">
+                {/* <div className="input-group">
                     <label>Department:</label>
                     <input
                         type="text"
@@ -89,7 +96,7 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
                         onChange={(e) => setDepartment(e.target.value)}
                         required
                     />
-                </div>
+                </div> */}
 
                 <button type="submit">Create Account</button>
             </form>
