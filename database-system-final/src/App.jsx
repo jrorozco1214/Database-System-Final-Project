@@ -9,15 +9,7 @@ function App() {
     <div>
       <main>
         <CreateAccount />
-      </main>
-    </div>
-    <div>
-      <main>
         <Login />
-      </main>
-    </div>
-    <div>
-      <main>
         <EnterHours />
       </main>
     </div>
