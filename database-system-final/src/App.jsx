@@ -1,9 +1,15 @@
+import CreateAccount from './CreateAccount'
 import Login from './Login';
-import './App.css';
+import './App.css'
 
 
 function App() {
   return (
+    <div>
+      <main>
+        <CreateAccount />
+      </main>
+    </div>
     <div>
       <main>
         <Login />
