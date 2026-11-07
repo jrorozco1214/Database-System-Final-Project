@@ -29,10 +29,10 @@ class Employee(db.Model):
     lastName = db.Column(db.String(50), nullable = False)
     userName = db.Column(db.String(100), nullable=False)
     password = db.Column(db.String(50), nullable=False)
-    hourlyRate = db.Column(db.Float)
+    hourlyRate = db.Column(db.Float, nullable = False)
     
     #foreign keys
-    departmentId = db.Column(db.Integer) #db.ForeignKey('Department.departmentId'))
+    departmentId = db.Column(db.Integer, db.ForeignKey("Department.departmentId"), nullable = False) #db.ForeignKey('Department.departmentId'))
 
 #jsonifying function for Employee
 def format_Employee(employeeInfo): #this will serialize the information to a json
