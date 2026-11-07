@@ -38,7 +38,7 @@ export default function PTO({ UserID }) {
                 <div className="pto-card">
                     <div className="pto-header-row">
                         <h2>Paid Time Off</h2>
-                        <div className="pto-balance">{avalablePtoHours} hrs</div>
+                        <div className="pto-balance">{`Total PTO: ${availablePtoHours} hrs`}</div>
                     </div>
 
                     <form onSubmit={handleSubmitRequest}>
