@@ -2,6 +2,7 @@ import { useState } from 'react'
 import './CreateAccount.css'
 
 export default function CreateAccount({ onCreateAccountSuccess}) {
+
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
     const [firstName, setFirstName] = useState('')
@@ -13,12 +14,12 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
         e.preventDefault();
 
         const mockUser = {
-            id: null,
-            username: null,
-            password: null,
-            firstName: null,
-            lastName: null,
-            department: null
+            //id: null,
+            username: username,
+            password: password,
+            firstName: firstName,
+            lastName: lastName,
+            department: department
         };
 
         console.log('Creating account with the following details:');
@@ -27,8 +28,11 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
         console.log('First Name:', firstName);
         console.log('Last Name:', lastName);
         console.log('Department:', department);
+
+        console.log(mockUser)
+
         
-        onCreateAccountSuccess(mockUser);
+        //onCreateAccountSuccess(mockUser);
 
     };
 
