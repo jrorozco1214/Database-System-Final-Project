@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './EnterHours.css';
 
 export default function EnterHours({ UserID }) {
@@ -6,19 +6,29 @@ export default function EnterHours({ UserID }) {
     const [clockInTime, setClockInTime] = useState('');
     const [clockOutDate, setClockOutDate] = useState('');
     const [clockOutTime, setClockOutTime] = useState('');
+    
+    // State to hold the live ticking time string
+    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString());
 
+    // Effect to set up the live clock interval
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentTime(new Date().toLocaleTimeString());
+        }, 1000);
+
+        // Cleanup interval when component unmounts
+        return () => clearInterval(timer);
+    }, []);
 
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        // Replace this console.log with the backend fetch request to submit hours
-
         console.log('Hours submitted:', {
-            clockIn: '${clockInDate} ${clockInTime}',
-            clockOut: '${clockOutDate} ${clockOutTime}',
+            clockIn: `${clockInDate} ${clockInTime}`,
+            clockOut: `${clockOutDate} ${clockOutTime}`,
         });
 
-        alsert('Hours submitted successfully!');
+        alert('Hours submitted successfully!');
     };
 
     return (
@@ -30,7 +40,8 @@ export default function EnterHours({ UserID }) {
                     <p>{UserID?.firstName || 'First Name'}</p>
                     <p>{UserID?.lastName || 'Last Name'}</p>
                     <p>{UserID?.department || 'Department'}</p>
-                    <p className="real-time">Real Time</p>
+                    {/* Displays live updated time */}
+                    <p className="real-time">{currentTime}</p>
                 </div>
             </header>
 
@@ -79,10 +90,8 @@ export default function EnterHours({ UserID }) {
                     </div>
 
                     <button type="submit" className="submit-btn">submit</button>
-
-                    
                 </form>
             </main>
         </div>
-    )
-} 
+    );
+}

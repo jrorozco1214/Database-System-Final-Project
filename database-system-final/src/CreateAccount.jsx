@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import './CreateAccount.css'
-import axios from "axios"
+//import axios from "axios" // Commented out becuase Flask/backend isnt running on my pc (Josh B)
 
-const baseUrl = "http://127.0.0.1:5000"
+//const baseUrl = "http://127.0.0.1:5000"
 
 
 export default function CreateAccount({ onCreateAccountSuccess}) {
@@ -26,7 +26,7 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
         };
 
         //here is where the post request will take place
-        const data = await axios.post('http://127.0.0.1:5000/Employee', mockUser)
+       // const data = await axios.post('http://127.0.0.1:5000/Employee', mockUser)
 
         console.log("Data was sent")
 
@@ -41,6 +41,8 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
 
         
         onCreateAccountSuccess(mockUser);
+
+        
 
     };
 
@@ -99,7 +101,7 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
                     />
                 </div> */}
 
-                <button type="submit">Create Account</button>
+                <button type="submit" onClick={() => console.log("Raw button click detected")}>Create Account</button>
             </form>
         </div>
     )
