@@ -25,6 +25,7 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
             //department: department
         };
 
+        //here is where the post request will take place
         const data = await axios.post('http://127.0.0.1:5000/Employee', mockUser)
 
         console.log("Data was sent")
