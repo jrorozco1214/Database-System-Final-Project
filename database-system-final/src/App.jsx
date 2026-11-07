@@ -1,3 +1,4 @@
+import EnterHours from './EnterHours';
 import CreateAccount from './CreateAccount'
 import Login from './Login';
 import './App.css'
@@ -13,6 +14,11 @@ function App() {
     <div>
       <main>
         <Login />
+      </main>
+    </div>
+    <div>
+      <main>
+        <EnterHours />
       </main>
     </div>
   );
