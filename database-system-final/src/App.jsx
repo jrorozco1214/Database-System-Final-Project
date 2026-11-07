@@ -1,14 +1,14 @@
-import PTO from './PTO'
-import './App.css'
+import PTO from './PTO';
+import './App.css';
+
+
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      
-    </>
-  )
+    <div>
+        <PTO />
+    </div>
+  );
 }
 
-export default App
+export default App;
