@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import MainPage from './MainPage';
 import CreateAccount from './CreateAccount';
 import Login from './Login';
 import EnterHours from './EnterHours';
 import './App.css';
 
 export default function App() {
-  const [currentView, setCurrentView] = useState('create-account');
+  const [currentView, setCurrentView] = useState('main');
   
   // Store the actual user profile created during registration
   const [registeredUser, setRegisteredUser] = useState(null);
@@ -15,7 +16,7 @@ export default function App() {
   const handleAccountCreated = (userData) => {
     setRegisteredUser(userData); // Save the name and details!
     alert('Account created successfully! Please log in.');
-    setCurrentView('login');
+    setCurrentView('main');
   };
 
   // 2. When logging in, attach the saved profile data (or fallback mock data)
@@ -34,8 +35,15 @@ export default function App() {
 
   return (
     <div className="app-root">
+      {currentView === 'main' && (
+        <MainPage 
+          onSelectLogin={() => setCurrentView('login')} 
+          onSelectCreateAccount={() => setCurrentView('create-account')} 
+        />
+      )}
+
       {currentView === 'create-account' && (
-        <CreateAccount 
+        <CreateAccount
           onCreateAccountSuccess={handleAccountCreated} 
           goToLogin={() => setCurrentView('login')} 
         />
