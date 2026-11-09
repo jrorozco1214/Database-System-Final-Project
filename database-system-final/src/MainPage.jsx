@@ -4,15 +4,16 @@ import './MainPage.css'
 
 export default function MainPage(){
     function handleClick(){
-
+        
     }
 
     return (
         <>
-        <div className="Login">
+        <h1>
+            (C)Lock-In
+        </h1>
+        <div className="buttons">
             <button onClick={handleClick}>Login</button>
-        </div>
-        <div className="CreateAccount">
             <button onClick={handleClick}>Create Account</button>
         </div>
         </>

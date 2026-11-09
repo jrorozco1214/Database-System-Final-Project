@@ -9,10 +9,10 @@ function App() {
   return (
     <div>
       <main>
+        <MainPage />
         <CreateAccount />
         <Login />
         <EnterHours />
-        <MainPage />
       </main>
     </div>
   );
