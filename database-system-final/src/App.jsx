@@ -23,9 +23,9 @@ export default function App() {
     // Combine login credentials with the registered profile data
     const completeUser = {
       ...loginData,
-      firstName: registeredUser?.firstName || 'Josh',
-      lastName: registeredUser?.lastName || 'Boverhof',
-      department: registeredUser?.department || 'Computer Science'
+      firstName: registeredUser?.firstName || 'John',
+      lastName: registeredUser?.lastName || 'Doe',
+      department: registeredUser?.department || 'Engineering'
     };
     
     setLoggedInUser(completeUser);
