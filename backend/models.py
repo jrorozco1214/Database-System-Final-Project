@@ -27,8 +27,8 @@ class Employee(db.Model):
     employeeId = db.Column(db.Integer, primary_key=True)
     firstName = db.Column(db.String(50), nullable = False)
     lastName = db.Column(db.String(50), nullable = False)
-    userName = db.Column(db.String(100), nullable=False)
-    password = db.Column(db.String(50), nullable=False)
+    userName = db.Column(db.String(100), nullable=False, unique=True)
+    password = db.Column(db.String(255), nullable=False)
     hourlyRate = db.Column(db.Float)
     
     #foreign keys
@@ -36,16 +36,20 @@ class Employee(db.Model):
 
 #jsonifying function for Employee
 def format_Employee(employeeInfo): #this will serialize the information to a json
+
+    ### took PW out of def format_Employee, never return a PW even if it's hashed
+    ## especially since this dict is sent to the browser
+    # "password": employeeInfo.password,
     return {
 
         "employeeId": employeeInfo.employeeId,
         "firstName": employeeInfo.firstName,
         "lastName": employeeInfo.lastName,
         "userName": employeeInfo.userName,
-        "password": employeeInfo.password,
         "hourlyRate": employeeInfo.hourlyRate,
         "departmentId": employeeInfo.departmentId #foreign key
     }
+       
 
 class timeRecord(db.Model):
 

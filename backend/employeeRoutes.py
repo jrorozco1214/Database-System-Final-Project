@@ -1,5 +1,7 @@
 from flask import Blueprint, request
 from models import db, Employee, format_Employee
+from sqlalchemy.exc import IntegrityError
+from werkzeug.security import generate_password_hash, check_password_hash
 
 #Here is our blueprint to allow for our connection to main
 employeeAPI = Blueprint('employee', __name__)
@@ -9,24 +11,48 @@ employeeAPI = Blueprint('employee', __name__)
 #if you use this route and you have to make sure that 
 @employeeAPI.route('/Employee', methods = ['POST'])
 def createEmployee():
-    employeeDescription = request.json #this is where the object is going
-    employee = Employee(firstName = employeeDescription["firstName"],
-                        lastName = employeeDescription["lastName"],
-                        userName = employeeDescription["userName"],
-                        password = employeeDescription["password"])
+    # missing or messed up body becomes an empty {} dict opposed to throwing error
+    employeeDescription = request.get_json(silent=True) or {}
+
+    #make sure every required field is present and not blank
+    requiredFields = ["firstName", "lastName", "userName", "password"]
+
+    # walk through requiredFields array to collect any missing or blank required but missing fields 
+    missingFields = [field for field in requiredFields if not str(employeeDescription.get(field, "")).strip()]
+
+    # format any missing fields to present to us
+    if missingFields:
+        return {"error": f"Missing required fields: {', '.join(missingFields)}"}, 400
+
+    employee = Employee(firstName = employeeDescription["firstName"].strip(),
+                        lastName = employeeDescription["lastName"].strip(),
+                        userName = employeeDescription["userName"].strip(),
+
+                        # Hashing the password, never store a password in plain text
+                        # Note: No .strip() for pw's because this is standard protocol for pw guidelines
+                        password = generate_password_hash(employeeDescription["password"]))                   
+                        
+                        #password = employeeDescription["password"])
                         # hourlyRate = employeeDescription["hourlyRate"],
                         # departmentId = employeeDescription["departmentId"])
-    db.session.add(employee)
-    db.session.commit()
-    return format_Employee(employee)
+
+    # try/except block to ensure all usernames are unique
+    try:
+        db.session.add(employee)
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return {"error": "Username already taken"}, 409
+    
+    return format_Employee(employee), 201
 
 @employeeAPI.route('/Employee/<int:employeeId>', methods = ['GET'])
 def getAEmployeeById(employeeId):
 
     employee = db.one_or_404(db.select(Employee).filter_by(employeeId = employeeId))
-    format_Employee = format_Employee(employee)
+    formattedEmployee = format_Employee(employee)
 
-    return {"Employees": format_Employee}
+    return {"Employees": formattedEmployee}
 
 
 #may want to change this to get a specific person based on first name and last that way it's easier to identify then just trial and error with id's
@@ -36,6 +62,23 @@ def getAEmployee(employeeId, lastName):
 
     employee = db.one_or_404(db.select(Employee).filter_by(employeeId = employeeId, lastName = lastName))
     #employee = db.get_or_404(Employee, (employeeId, lastName))
-    formatedEmployee = format_Employee(employee)
+    formattedEmployee = format_Employee(employee)
 
-    return {"Single Employee": formatedEmployee}
+    return {"Single Employee": formattedEmployee}
+
+#verify a user's login credentials
+@employeeAPI.route('/Employee/login', methods = ['POST'])
+def login():
+    loginInfo = request.get_json(silent=True) or {}
+    userName = loginInfo.get("userName", "").strip()
+    password = loginInfo.get("password", "")
+
+    if not userName or not password:
+        return {"error": "Username and password are required"}, 400
+
+    employee = db.session.scalar(db.select(Employee).filter_by(userName = userName))
+
+    if employee is None or not check_password_hash(employee.password, password):
+        return {"error": "Invalid username or password"}, 401
+
+    return {"employee": format_Employee(employee)}, 200
