@@ -21,20 +21,20 @@ export default function ViewDepartmentEmployees({UserID}){
             <div className="tableDiv">
                 <table className="employeeTable">
                     <tr>
-                        <th>First Name</th>
-                        <th>Last Name</th>
-                        <th>Hourly Rate</th>
+                        <th><u>First Name</u></th>
+                        <th><u>Last Name</u></th>
+                        <th><u>Hourly Rate</u></th>
                     </tr>
                     <tr>
-                        <th>First Name</th>
-                        <th>Last Name</th>
-                        <th>Hourly Rate</th>
+                        <td>First Name</td>
+                        <td>Last Name</td>
+                        <td>Hourly Rate</td>
                         <button className="editButton">Edit</button>
                     </tr>
                     <tr>
-                        <th>First Name</th>
-                        <th>Last Name</th>
-                        <th>Hourly Rate</th>
+                        <td>First Name</td>
+                        <td>Last Name</td>
+                        <td>Hourly Rate</td>
                         <button className="editButton">Edit</button>
                     </tr>
                 </table>
