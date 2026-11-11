@@ -2,15 +2,15 @@ from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
+# converts dates/times to ISO (International Standardization Organization) form strings for JSON
+# leaves None as None for an open clockOut that's created when you clockIn
+def toIso(value):
+    return value.isoformat() if value is not None else None
+
 class EmployeeTest(db.Model): #this is where you will create the tables, the () allows for inheritance in the class
     employeeId = db.Column(db.Integer, primary_key=True)
     firstName = db.Column(db.String(50))
     lastName = db.Column(db.String(50))
-
-
-    def __int__(self, firstName, lastName):
-        self.firstName = firstName
-        self.lastName = lastName
 
 def format_EmployeeTest(employeeInfo): #python just assume the object type, this will format your object for jsons in the database
     return {
@@ -29,7 +29,8 @@ class Employee(db.Model):
     lastName = db.Column(db.String(50), nullable = False)
     userName = db.Column(db.String(100), nullable=False, unique=True)
     password = db.Column(db.String(255), nullable=False)
-    hourlyRate = db.Column(db.Float)
+    # floats have cumulative rounding errors, swapped to Numeric to store exactly 2 decimal places 
+    hourlyRate = db.Column(db.Numeric(10,2))
     
     #foreign keys
     departmentId = db.Column(db.Integer, db.ForeignKey("Department.departmentId")) #db.ForeignKey('Department.departmentId'))
@@ -46,7 +47,10 @@ def format_Employee(employeeInfo): #this will serialize the information to a jso
         "firstName": employeeInfo.firstName,
         "lastName": employeeInfo.lastName,
         "userName": employeeInfo.userName,
-        "hourlyRate": employeeInfo.hourlyRate,
+        # db.Numeric(10,2) converts to Decimal type which gets converted to a String,
+        # Convert it to a float for computations, 
+        # and the conditional is necessary to not pass None into float(None) = TypeError X
+        "hourlyRate": float(employeeInfo.hourlyRate) if employeeInfo.hourlyRate is not None else None,
         "departmentId": employeeInfo.departmentId #foreign key
     }
        
@@ -55,10 +59,10 @@ class timeRecord(db.Model):
 
     __tablename__ = "TimeRecord"
     recordId = db.Column(db.Integer, primary_key = True)
-    clockIn = db.Column(db.Float, nullable = False)
-    clockOut = db.Column(db.Float, nullable = False)
-    status = db.Column(db.String(15))
-    dateApproved = db.Column(db.String(15))
+    clockIn = db.Column(db.DateTime, nullable = False) 
+    clockOut = db.Column(db.DateTime, nullable = True) # nullable = True to query who is currently clocked in by seeing which tuple is NULL
+    status = db.Column(db.String(15)) # Pending / Approved / Rejected all fit in 15 chars
+    dateApproved = db.Column(db.Date) 
 
     #foreign keys
     employeeId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
@@ -70,12 +74,12 @@ def format_Time_Record(timeRecord):
     return{
 
         "recordId": timeRecord.recordId,
-        "clockIn": timeRecord.clockIn,
-        "clockOut": timeRecord.clockOut,
+        "clockIn": toIso(timeRecord.clockIn),
+        "clockOut": toIso(timeRecord.clockOut),
         "status": timeRecord.status,
-        "dateApproved": timeRecord.dateApproved,
+        "dateApproved": toIso(timeRecord.dateApproved),
         "employeeId": timeRecord.employeeId, #foreign key
-        "approvedId": timeRecord.approverId, #foreign key
+        "approverId": timeRecord.approverId, #foreign key
         "scheduleId": timeRecord.scheduleId #foreign key
     }
 
@@ -83,22 +87,23 @@ class Schedule(db.Model):
 
     __tablename__ = "Schedule"
     scheduleId = db.Column(db.Integer, primary_key = True)
-    date = db.Column(db.String(15))
-    startTime = db.Column(db.String(15))
-    endTime = db.Column(db.String(15))
+    date = db.Column(db.Date)
+    startTime = db.Column(db.Time)
+    endTime = db.Column(db.Time)
 
     #foregin keys
     employeeId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
-    creatorId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId")) #I dont think we need this
+    # we do need the creatorId it is the supervisor that creates the schedule "creates" in our ERD
+    creatorId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId")) 
 
 #jsonifying function for Schedule
 def format_Schedule(schedule):
     return {
 
         "scheduleId": schedule.scheduleId,
-        "date": schedule.date,
-        "startTime": schedule.startTime,
-        "endTime": schedule.endTime,
+        "date": toIso(schedule.date),
+        "startTime": toIso(schedule.startTime),
+        "endTime": toIso(schedule.endTime),
         "employeeId": schedule.employeeId, #foreign key
         "creatorId": schedule.creatorId #foreign key
     }
@@ -107,7 +112,9 @@ class Department(db.Model):
 
     __tablename__ = "Department"
     departmentId = db.Column(db.Integer, primary_key = True)
-    departmentName = db.Column(db.String(15))
+    # lengthened the characters in string from 15 to 100, a department can easily have over 15 characters
+    # take out nullable = False if departments can be created without a name, otherwise this enforces a name
+    departmentName = db.Column(db.String(100), nullable = False)
     
     #foreign key
     supervisorId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
@@ -125,11 +132,11 @@ class requestTimeOff(db.Model):
 
     __tablename__ = "RequestTimeOff"
     requestId = db.Column(db.Integer, primary_key = True)
-    startDate = db.Column(db.String(15))
-    endDate = db.Column(db.String(15))
-    dateRequested = db.Column(db.String(15))
+    startDate = db.Column(db.Date)
+    endDate = db.Column(db.Date)
+    dateRequested = db.Column(db.Date)
     typeRequested = db.Column(db.String(15))
-    dateDecided = db.Column(db.String(15))
+    dateDecided = db.Column(db.Date)
     status = db.Column(db.String(15))
 
     #foreign keys
@@ -140,11 +147,11 @@ def format_Request_Time_Off(timeOff):
     return {
 
         "requestId": timeOff.requestId,
-        "startDate": timeOff.startDate,
-        "endDate": timeOff.endDate,
-        "dateRequested": timeOff.dateRequested,
+        "startDate": toIso(timeOff.startDate),
+        "endDate": toIso(timeOff.endDate),
+        "dateRequested": toIso(timeOff.dateRequested),
         "typeRequested": timeOff.typeRequested,
-        "dateDecided": timeOff.dateDecided,
+        "dateDecided": toIso(timeOff.dateDecided),
         "status": timeOff.status,
         "employeeId": timeOff.employeeId, #foreign key
         "approverId": timeOff.approverId #foreign key
