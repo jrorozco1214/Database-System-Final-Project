@@ -3,6 +3,9 @@ from flask_sqlalchemy import SQLAlchemy
 from employeeTestRoutes import employeeTestAPI
 from employeeRoutes import employeeAPI
 from timeRecordRoutes import timeRecordAPI
+from scheduleRoutes import scheduleAPI
+from departmentRoutes import departmentAPI
+from requestTimeOffRoutes import requestTimeOffAPI
 from models import db
 from flask_cors import CORS
 import os
@@ -10,13 +13,14 @@ import os
 app = Flask(__name__)
 
 #database URI comes from backend/.env (see .env.example); app stops with a clear error if it's missing
-db_url = os.environ.get("DATABASE_URL")
-if not db_url:
-    raise RuntimeError(
-        "DATABASE_URL is not set. Copy backend/.env.example to a new backend/.env file "
-        "and fill in your database connection string."
-    )
-app.config["SQLALCHEMY_DATABASE_URI"] = db_url
+# db_url = os.environ.get("DATABASE_URL")
+# if not db_url:
+#     raise RuntimeError(
+#         "DATABASE_URL is not set. Copy backend/.env.example to a new backend/.env file "
+#         "and fill in your database connection string."
+#     )
+# app.config["SQLALCHEMY_DATABASE_URI"] = db_url
+app.config["SQLALCHEMY_DATABASE_URI"] = 'postgresql://postgres:Cosmo1921!@localhost:5432/Database_Project'
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 
@@ -27,6 +31,9 @@ CORS(app)
 app.register_blueprint(employeeTestAPI)
 app.register_blueprint(employeeAPI)
 app.register_blueprint(timeRecordAPI)
+app.register_blueprint(scheduleAPI)
+app.register_blueprint(departmentAPI)
+app.register_blueprint(requestTimeOffAPI)
 #---------------------------------------------------
 
 @app.route('/')
