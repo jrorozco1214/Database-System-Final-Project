@@ -41,9 +41,6 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
 
         
         onCreateAccountSuccess(mockUser);
-
-        
-
     };
 
     return (

@@ -14,6 +14,8 @@ def createEmployee():
     # missing or messed up body becomes an empty {} dict opposed to throwing error
     employeeDescription = request.get_json(silent=True) or {}
 
+    #you can do employeeDecritpion with request.get_json()
+
     #make sure every required field is present and not blank
     requiredFields = ["firstName", "lastName", "userName", "password"]
 
