@@ -39,7 +39,7 @@ def createEmployee():
 
     employeeDescription = request.json #this is where the object is going
 
-    employee = Employee(firstName = employeeDescription["firstName"].strip(),
+    employeeObj = Employee(firstName = employeeDescription["firstName"].strip(),
                         lastName = employeeDescription["lastName"].strip(),
                         userName = employeeDescription["userName"].strip(),
 
@@ -59,9 +59,9 @@ def createEmployee():
     #     db.session.rollback()
     #     return {"error": "Username already taken"}, 409
     #---------------------------------------------------
-    db.session.add(employee)
+    db.session.add(employeeObj)
     db.session.commit()
-    return format_Employee(employee)
+    return format_Employee(employeeObj)
 
 #this will get an employee based on their employeeid
 @employeeAPI.route('/Employee/<int:employeeId>', methods = ['GET'])

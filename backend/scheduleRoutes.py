@@ -12,9 +12,27 @@ def createSchedule():
 
     scheduleObj = Schedule(date = scheduleDescription["date"],
                            startTime = scheduleDescription["startTime"],
-                           endTime = scheduleDescription["endTime"])
+                           endTime = scheduleDescription["endTime"],
+                           employeeId = scheduleDescription["employeeId"])
+    #creatorId = scheduleDescription["creatorId"] 
+    #scheduleId = scheduleDescription["scheduleId"]
 
     formattedSchedule = format_Schedule(scheduleObj)
 
-    return {"Schedule": format_Schedule}
+    db.session.add(scheduleObj)
+    db.session.commit()
+
+    return {"Schedule": formattedSchedule}
+
+@scheduleAPI.route('/Schedule', methods = ['GET'])
+def getAllSchedule():
+
+    allSchedules = db.session.scalars(db.select(Schedule).order_by(Schedule.scheduleId)).all() 
+    scheduleList = []
+        
+    for i in allSchedules: #this loops over and grabs all the employees that are in the database
+        scheduleList.append(format_Schedule(i)) #this is the function that we create earlier in order to format the data
+    
+    return {"Employees": scheduleList}
+
 

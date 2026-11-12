@@ -108,7 +108,7 @@ class Department(db.Model):
 
     __tablename__ = "Department"
     departmentId = db.Column(db.Integer, primary_key = True)
-    departmentName = db.Column(db.String(15))
+    departmentName = db.Column(db.String(50))
     
     #foreign key
     supervisorId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
