@@ -85,10 +85,9 @@ def getAllEmployees():
     return {"Employees": employeeList}
 
 @employeeAPI.route('/Employee/<string:userName>/<string:password>', methods = ['GET'])
-def getAEmployee(userName, lastName):
+def getAEmployeeUserNamePassword(userName, password):
 
-
-    employee = db.one_or_404(db.select(Employee).filter_by(employeeId = userName, lastName = lastName))
+    employee = db.one_or_404(db.select(Employee).filter_by(userName = userName, password = password))
     #employee = db.get_or_404(Employee, (employeeId, lastName))
     formattedEmployee = format_Employee(employee)
 
