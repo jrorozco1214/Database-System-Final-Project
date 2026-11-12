@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import './Login.css';
 
+//the onLoginSuccess cause object deconstruction when 
 export default function LoginPage({ onLoginSuccess }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -9,14 +10,20 @@ export default function LoginPage({ onLoginSuccess }) {
     e.preventDefault();
     
     const mockUser = { //this is where we would make a call to verify if the user is there or not then we would redirect to the inside of the program
-      id: null,
-      username: username,
-      role: null,
-      department: null
+      userName: username,
+      password: password,
     };
 
     console.log("Logged in with:", mockUser);
+
+    //---------------IMPORTANT---------------------
+    //the onLoginSucess is tied the App.jsx onLoginSuccess = {handleLoginSuccesss}
+    //this will take you back to App.jsx
+    //however this data is not returned
+    //---------------------------------------------
+    
     onLoginSuccess(mockUser);
+    
   };
 
   return (
