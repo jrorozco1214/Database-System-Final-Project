@@ -47,6 +47,7 @@ def format_Employee(employeeInfo): #this will serialize the information to a jso
         "lastName": employeeInfo.lastName,
         "userName": employeeInfo.userName,
         "hourlyRate": employeeInfo.hourlyRate,
+        "password": employeeInfo.password,
         "departmentId": employeeInfo.departmentId #foreign key
     }
        

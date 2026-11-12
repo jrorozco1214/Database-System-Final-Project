@@ -43,37 +43,29 @@ export default function App() {
     //Here is where we will be testing to see if a user is in the database or not
     //If the user is not in the database then they will be alerted by the catch
     try {
-      const response = await axios.get(`http://127.0.0.1:5000/Employee/${loginData.userName}/${loginData.password}`, {
-    });
+      const response = await axios.get(`http://127.0.0.1:5000/Employee/${loginData.userName}/${loginData.password}`);
 
-    const completeUser = {
-      firstName: response.firstName,
-      lastName: response.lastName,
-      department: 'Engineering'
-    };
 
-    console.log(completeUser)
+      //here is where the first name and last name are being stored to be used when login in
+      //and it will show their name and department that they're apart of
+      const completeUser = {
+        firstName: response["data"]["Single Employee"]["firstName"],
+        lastName: response["data"]["Single Employee"]["lastName"],
+        department: 'Engineering'
+      };
 
-    setLoggedInUser(completeUser);
-    setCurrentView('dashboard');
+      console.log(completeUser)
+
+      setLoggedInUser(completeUser);
+      setCurrentView('dashboard');
 
     } catch(error) {
 
       alert("Username or password is incorrect, please try again")
     }
     //Showing the username and password
-    console.log("I made it handleLoginSuccess into App.jsx");
     console.log("The username is: " + loginData.username + "\n Password: " + loginData.password);
   };
-
-  // async function getAllData(){
-
-  //   const response = await axios.get('http://127.0.0.1:5000/Employee');
-  //   const allData = response.data;
-  //   console.log(typeof(allData));
-  //   console.log(allData);
-  // }
-
 
   return (
     <div className="app-root">
