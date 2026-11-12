@@ -47,11 +47,23 @@ export default function App() {
       department: registeredUser?.department || 'Engineering'
     };
 
-    const response = await axios.get('http://127.0.0.1:5000/Employee');
+    try {
+      const response = await axios.get('http://127.0.0.1:5000/Employee', {
+      params: {
+        userName: loginData.userName,
+        password: loginData.password
+      }
+    });
+
     const allData = response.data;
     console.log(allData)
     console.log(typeof(allData));
 
+    const 
+    } catch(error) {
+
+      console.alert("Username or password is incorrect, please try again")
+    }
     //Showing the username and password
     console.log("I made it handleLoginSuccess into App.jsx");
     console.log("The username is: " + loginData.username + "\n Password: " + loginData.password);

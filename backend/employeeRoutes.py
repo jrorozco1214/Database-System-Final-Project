@@ -84,6 +84,15 @@ def getAllEmployees():
 
     return {"Employees": employeeList}
 
+@employeeAPI.route('/Employee/<string:userName>/<string:password>', methods = ['GET'])
+def getAEmployee(userName, lastName):
+
+
+    employee = db.one_or_404(db.select(Employee).filter_by(employeeId = userName, lastName = lastName))
+    #employee = db.get_or_404(Employee, (employeeId, lastName))
+    formattedEmployee = format_Employee(employee)
+
+    return {"Single Employee": formattedEmployee}
 
 #may want to change this to get a specific person based on first name and last that way it's easier to identify then just trial and error with id's
 @employeeAPI.route('/Employee/<int:employeeId>/<string:lastName>', methods = ['GET'])
