@@ -4,7 +4,7 @@ from models import db, requestTimeOff, format_Request_Time_Off
 requestTimeOffAPI = Blueprint('requestTimeOff', __name__)
 
 #Still have to add foreigns keys
-@requestTimeOffAPI.route('requestTimeOff', __name__)
+@requestTimeOffAPI.route('/RequestTimeOff', methods = ['POST'])
 def createRequestTimeOff():
 
     requestTimeOffDescription = request.json

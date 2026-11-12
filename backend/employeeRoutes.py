@@ -3,6 +3,14 @@ from models import db, Employee, format_Employee
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash, check_password_hash
 
+
+#-------------------IMPORTANT--------------
+#FOR SOME OF THE FOREIGN KEYS WE MAY HAVE TO MAKE THEM NULL
+#EX:
+#In employee we have department, well we have to creat that department first and assignment
+#a supervisor to that department
+#-----------------------------------------
+
 #Here is our blueprint to allow for our connection to main
 employeeAPI = Blueprint('employee', __name__)
 
@@ -11,20 +19,25 @@ employeeAPI = Blueprint('employee', __name__)
 #if you use this route and you have to make sure that 
 @employeeAPI.route('/Employee', methods = ['POST'])
 def createEmployee():
-    # missing or messed up body becomes an empty {} dict opposed to throwing error
-    employeeDescription = request.get_json(silent=True) or {}
 
-    #you can do employeeDecritpion with request.get_json()
+    #------------------What Josh Matthews Coded-----------------------------------
+    # # missing or messed up body becomes an empty {} dict opposed to throwing error
+    # employeeDescription = request.get_json(silent=True) or {}
 
-    #make sure every required field is present and not blank
-    requiredFields = ["firstName", "lastName", "userName", "password"]
+    # #you can do employeeDecritpion with request.get_json()
 
-    # walk through requiredFields array to collect any missing or blank required but missing fields 
-    missingFields = [field for field in requiredFields if not str(employeeDescription.get(field, "")).strip()]
+    # #make sure every required field is present and not blank
+    # requiredFields = ["firstName", "lastName", "userName", "password"]
 
-    # format any missing fields to present to us
-    if missingFields:
-        return {"error": f"Missing required fields: {', '.join(missingFields)}"}, 400
+    # # walk through requiredFields array to collect any missing or blank required but missing fields 
+    # missingFields = [field for field in requiredFields if not str(employeeDescription.get(field, "")).strip()]
+
+    # # format any missing fields to present to us
+    # if missingFields:
+    #     return {"error": f"Missing required fields: {', '.join(missingFields)}"}, 400
+    #--------------------------------------------------------------------------------
+
+    employeeDescription = request.json #this is where the object is going
 
     employee = Employee(firstName = employeeDescription["firstName"].strip(),
                         lastName = employeeDescription["lastName"].strip(),
@@ -32,22 +45,25 @@ def createEmployee():
 
                         # Hashing the password, never store a password in plain text
                         # Note: No .strip() for pw's because this is standard protocol for pw guidelines
-                        password = generate_password_hash(employeeDescription["password"]))                   
                         
-                        #password = employeeDescription["password"])
-                        # hourlyRate = employeeDescription["hourlyRate"],
-                        # departmentId = employeeDescription["departmentId"])
+                        password = employeeDescription["password"],
+                        #password = generate_password_hash(employeeDescription["password"]),
+                        hourlyRate = 0.0)                   
 
+    #---------------What Josh Matthews Coded-----------
     # try/except block to ensure all usernames are unique
-    try:
-        db.session.add(employee)
-        db.session.commit()
-    except IntegrityError:
-        db.session.rollback()
-        return {"error": "Username already taken"}, 409
-    
-    return format_Employee(employee), 201
+    # try:
+    #     db.session.add(employee)
+    #     db.session.commit()
+    # except IntegrityError:
+    #     db.session.rollback()
+    #     return {"error": "Username already taken"}, 409
+    #---------------------------------------------------
+    db.session.add(employee)
+    db.session.commit()
+    return format_Employee(employee)
 
+#this will get an employee based on their employeeid
 @employeeAPI.route('/Employee/<int:employeeId>', methods = ['GET'])
 def getAEmployeeById(employeeId):
 
@@ -55,6 +71,18 @@ def getAEmployeeById(employeeId):
     formattedEmployee = format_Employee(employee)
 
     return {"Employees": formattedEmployee}
+
+#This will get all the employees based in order from there id's 
+@employeeAPI.route('/Employee', methods = ['GET'])
+def getAllEmployees():
+
+    allEmployees = db.session.scalars(db.select(Employee).order_by(Employee.employeeId)).all() 
+    employeeList = []
+    
+    for i in allEmployees: #this loops over and grabs all the employees that are in the database
+        employeeList.append(format_Employee(i)) #this is the function that we create earlier in order to format the data
+
+    return {"Employees": employeeList}
 
 
 #may want to change this to get a specific person based on first name and last that way it's easier to identify then just trial and error with id's

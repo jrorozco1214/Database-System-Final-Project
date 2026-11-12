@@ -20,7 +20,7 @@ app = Flask(__name__)
 #         "and fill in your database connection string."
 #     )
 # app.config["SQLALCHEMY_DATABASE_URI"] = db_url
-app.config["SQLALCHEMY_DATABASE_URI"] = 'postgresql://postgres:Cosmo1921!@localhost:5432/Database_Project'
+app.config["SQLALCHEMY_DATABASE_URI"] = 'postgresql://postgres:Cosmo1921!@localhost:5432/Database Class'
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 
@@ -45,9 +45,23 @@ if __name__ == "__main__":
     app.run()
 
 
+#-------HOW TO RUN------------
+#HOW TO RUN FLASK
+#1) have to cd into backend 
+#2) run pipenv shell
+#3) run flask run
+
+#HOW TO RUN 
+#1) cd into database-system-final
+#2) do npm install
+#3) do npm run dev
+
+
+
 #to create your tables
 #run flask shell
 #from app import db
+#iF NOT
 #db.create_all()
 #this will create all the tables
 

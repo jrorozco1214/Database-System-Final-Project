@@ -3,7 +3,7 @@ from models import db, Department, format_Department
 
 departmentAPI = Blueprint('department', __name__)
 
-@departmentAPI.route('Department/', methods = ['POST'])
+@departmentAPI.route('/Department', methods = ['POST'])
 def createDepartment():
 
     departmentDescription = request.json

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './CreateAccount.css'
 //import axios from "axios" // Commented out becuase Flask/backend isnt running on my pc (Josh B)
 
@@ -26,7 +26,7 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
         };
 
         //here is where the post request will take place
-       // const data = await axios.post('http://127.0.0.1:5000/Employee', mockUser)
+       //const data = await axios.post('http://127.0.0.1:5000/Employee', mockUser)
 
         console.log("Data was sent")
 
@@ -42,6 +42,17 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
         
         onCreateAccountSuccess(mockUser);
     };
+
+    // useEffect(() => {
+    //   function handleEscapeKey(event) {
+    //     if (event.code === 'Escape') {
+    //       setCurrentView('main')
+    //     }
+    //   }
+    
+    //   document.addEventListener('keydown', handleEscapeKey)
+    //   return () => document.removeEventListener('keydown', handleEscapeKey)
+    // }, [])
 
     return (
         <div className="create-account-container">
