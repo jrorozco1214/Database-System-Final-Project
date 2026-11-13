@@ -13,9 +13,7 @@ def createRequestTimeOff():
     requestTimeOffObj = requestTimeOff(startDate = requestTimeOffDescription["startDate"],
                                        endDate = requestTimeOffDescription["endDate"],
                                        dateRequested = requestTimeOffDescription["dateRequested"],
-                                       typeRequested = requestTimeOffDescription["typeRequested"],
-                                       dateDecided = requestTimeOffDescription["dateDecided"],
-                                       status = requestTimeOffDescription["status"])
+                                       typeRequested = requestTimeOffDescription["typeRequested"])
     #employeeId = requestTimeOffDescription["employeeId"],
     #approverId = requestTimeOffDescription["approverId"]
     

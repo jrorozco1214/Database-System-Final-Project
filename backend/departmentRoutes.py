@@ -9,8 +9,9 @@ def createDepartment():
     departmentDescription = request.json
 
     #have to add the foregin key still
-    departmentObj = Department(departmentName = departmentDescription["departmentName"],
-                               supervisorId = departmentDescription["supervisorId"])
+    departmentObj = Department(departmentName = departmentDescription["departmentName"])
+    
+    # supervisorId = departmentDescription["supervisorId"]
 
     formatedDepartment = format_Department(departmentObj)
 

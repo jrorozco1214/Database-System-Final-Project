@@ -12,8 +12,8 @@ def createSchedule():
 
     scheduleObj = Schedule(date = scheduleDescription["date"],
                            startTime = scheduleDescription["startTime"],
-                           endTime = scheduleDescription["endTime"],
-                           employeeId = scheduleDescription["employeeId"])
+                           endTime = scheduleDescription["endTime"])
+    # employeeId = scheduleDescription["employeeId"]
     #creatorId = scheduleDescription["creatorId"] 
     #scheduleId = scheduleDescription["scheduleId"]
 

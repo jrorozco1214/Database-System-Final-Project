@@ -10,9 +10,10 @@ def getTimeRecordGen():
     timeRecordDescription = request.json
 
     timeRecordObj = timeRecord(clockIn = timeRecordDescription["clockIn"],
-                               clockOut = timeRecordDescription["clockOut"],
-                               employeeId = timeRecordDescription["employeeId"])
-    
+                               clockOut = timeRecordDescription["clockOut"])
+    # employeeId = timeRecordDescription["employeeId"]
+    # approverId = timeRecordDescription["approverId"]
+    # scheduleId = timeRecordDescription["scheduleId"]
 
     formatedTimeRecord = format_Time_Record(timeRecordObj)
 
