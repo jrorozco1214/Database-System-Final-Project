@@ -25,10 +25,10 @@ export default function App() {
     //-----------------
 
     //here is where the data will be POSTED to the data base
-    const data = await axios.post('http://127.0.0.1:5000/Employee', userData)
+    // const data = await axios.post('http://127.0.0.1:5000/Employee', userData)
 
-    //setRegisteredUser(userData); // Save the name and details!, I dont think this is needed
-    console.log('Account created successfully! Please log in.');
+    // //setRegisteredUser(userData); // Save the name and details!, I dont think this is needed
+    // console.log('Account created successfully! Please log in.');
     setCurrentView('main');
   };
 
@@ -42,27 +42,29 @@ export default function App() {
 
     //Here is where we will be testing to see if a user is in the database or not
     //If the user is not in the database then they will be alerted by the catch
-    try {
-      const response = await axios.get(`http://127.0.0.1:5000/Employee/${loginData.userName}/${loginData.password}`);
+    // try {
+    //   // const response = await axios.get(`http://127.0.0.1:5000/Employee/${loginData.userName}/${loginData.password}`);
 
 
-      //here is where the first name and last name are being stored to be used when login in
-      //and it will show their name and department that they're apart of
-      const completeUser = {
-        firstName: response["data"]["Single Employee"]["firstName"],
-        lastName: response["data"]["Single Employee"]["lastName"],
-        department: 'Engineering'
-      };
+    //   // //here is where the first name and last name are being stored to be used when login in
+    //   // //and it will show their name and department that they're apart of
+    //   // const completeUser = {
+    //   //   firstName: response["data"]["Single Employee"]["firstName"],
+    //   //   lastName: response["data"]["Single Employee"]["lastName"],
+    //   //   department: 'Engineering'
+    //   // };
 
-      console.log(completeUser)
+    //   console.log(completeUser)
 
-      setLoggedInUser(completeUser);
-      setCurrentView('dashboard');
+    //   setLoggedInUser(completeUser);
+    //   setCurrentView('dashboard');
 
-    } catch(error) {
+    // } catch(error) {
 
-      alert("Username or password is incorrect, please try again")
-    }
+    //   alert("Username or password is incorrect, please try again")
+    // }
+
+    setCurrentView('dashboard');
     //Showing the username and password
     console.log("The username is: " + loginData.username + "\n Password: " + loginData.password);
   };
