@@ -18,31 +18,19 @@
   width: 380px;
   display: flex;
   flex-direction: column;
-<<<<<<< Updated upstream
-  align-items: flex-start;
-  box-sizing: border-box;
-=======
   align-items: center;
->>>>>>> Stashed changes
 }
 
 /* Top-left Back Button */
 .back-btn {
-<<<<<<< Updated upstream
-=======
   align-self: flex-start;
->>>>>>> Stashed changes
   background: none;
   border: none;
   color: #a0aec0;
   font-size: 1.05rem;
   cursor: pointer;
   padding: 0;
-<<<<<<< Updated upstream
-  margin-bottom: 15px;
-=======
   margin-bottom: 10px;
->>>>>>> Stashed changes
   transition: color 0.2s;
 }
 
@@ -53,16 +41,9 @@
 .create-account-form h2 {
   color: #ffffff;
   margin: 0 0 25px 0;
-<<<<<<< Updated upstream
-  font-size: 2rem;
-  font-weight: bold;
-  text-align: center;
-  width: 100%;
-=======
   font-size: 2.2rem;
   font-weight: bold;
   text-align: center;
->>>>>>> Stashed changes
 }
 
 .input-group {
@@ -87,11 +68,6 @@
   color: #ffffff;
   font-size: 1rem;
   outline: none;
-<<<<<<< Updated upstream
-  width: 100%;
-  box-sizing: border-box;
-=======
->>>>>>> Stashed changes
   transition: border-color 0.2s;
 }
 
@@ -99,13 +75,7 @@
   border-color: #3182ce;
 }
 
-<<<<<<< Updated upstream
-/* Matches both classless submit buttons and .submit-btn */
-.create-account-form button[type="submit"],
-.create-account-form .submit-btn {
-=======
 .create-account-form button[type="submit"] {
->>>>>>> Stashed changes
   width: 100%;
   padding: 12px;
   margin-top: 10px;
@@ -119,11 +89,6 @@
   transition: background-color 0.2s;
 }
 
-<<<<<<< Updated upstream
-.create-account-form button[type="submit"]:hover,
-.create-account-form .submit-btn:hover {
-=======
 .create-account-form button[type="submit"]:hover {
->>>>>>> Stashed changes
   background-color: #2b6cb0;
 }

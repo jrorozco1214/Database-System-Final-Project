@@ -6,7 +6,7 @@ import EnterHours from './EnterHours';
 import './App.css';
 
 //--------------USED FOR BACKEND CALLS----------------
-import axios, { all } from "axios"
+//import axios, { all } from "axios"
 const baseUrl = "http://127.0.0.1:5000"
 //-----------------------------------------------------
 
