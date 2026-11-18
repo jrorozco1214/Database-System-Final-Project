@@ -2,7 +2,7 @@ import { useState } from 'react';
 import './Login.css';
 
 //the onLoginSuccess cause object deconstruction when 
-export default function LoginPage({ onLoginSuccess }) {
+export default function LoginPage({ onLoginSuccess, onBack }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
@@ -29,6 +29,13 @@ export default function LoginPage({ onLoginSuccess }) {
   return (
     <div className="login-container">
       <form className="login-form" onSubmit={handleSubmit}>
+        {/* Back Button code goes here*/}
+
+        <button type="button" onClick={onBack} className="back-btn">
+          ← Back
+        </button>
+
+
         <h2>(C)Lock-In</h2>
         {/*<p className="login-subtitle">Please sign in to continue</p>*/}
 

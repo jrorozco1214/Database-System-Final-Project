@@ -88,6 +88,8 @@ export default function App() {
             //handleAccountCreated
             //--------------------------
           } 
+
+          onBack={() => setCurrentView('main')} //This make sthe back button return to main page
           goToLogin={() => setCurrentView('login')} 
         />
       )}
@@ -102,6 +104,7 @@ export default function App() {
             //handle Login Successs
             //----------------------------
           } 
+          onBack={() => setCurrentView('main')}
           goToCreate={() => setCurrentView('create-account')}
         />
       )

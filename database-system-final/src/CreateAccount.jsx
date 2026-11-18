@@ -5,7 +5,7 @@ import './CreateAccount.css'
 //const baseUrl = "http://127.0.0.1:5000"
 
 
-export default function CreateAccount({ onCreateAccountSuccess}) {
+export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
 
     const [userName, setUsername] = useState('')
     const [password, setPassword] = useState('')
@@ -57,6 +57,12 @@ export default function CreateAccount({ onCreateAccountSuccess}) {
     return (
         <div className="create-account-container">
             <form className="create-account-form" onSubmit={handleSubmit}>
+                {/* Top-left Back Button */}
+                <button type="button" onClick={onBack} className="back-btn">
+                   ← Back 
+                </button>
+                
+                
                 <h2>(C)Lock-In</h2>
 
                 <div className="input-group">
