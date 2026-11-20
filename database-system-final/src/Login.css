@@ -18,7 +18,7 @@
   width: 380px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start; /* Aligns items to the left for the back button */
+  align-items: flex-start;
   box-sizing: border-box;
 }
 
@@ -78,6 +78,9 @@
   border-color: #3182ce;
 }
 
+/* Matches Create Account button styling */
+.login-form button[type="submit"],
+.login-form .login-btn,
 .login-form .submit-btn {
   width: 100%;
   padding: 12px;
@@ -92,6 +95,8 @@
   transition: background-color 0.2s;
 }
 
+.login-form button[type="submit"]:hover,
+.login-form .login-btn:hover,
 .login-form .submit-btn:hover {
   background-color: #2b6cb0;
 }
