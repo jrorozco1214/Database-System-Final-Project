@@ -4,13 +4,13 @@ import CreateAccount from './CreateAccount';
 import Login from './Login';
 import EnterHours from './EnterHours';
 import HourHistory from './HourHistory';
+import RequestPTO from './RequestPTO';
 import './App.css';
 
 //--------------USED FOR BACKEND CALLS----------------
 //import axios, { all } from "axios"
-const baseUrl = "http://127.0.0.1:5000"
+//const baseUrl = "http://127.0.0.1:5000"
 //-----------------------------------------------------
-
 export default function App() {
   const [currentView, setCurrentView] = useState('main');
   
@@ -121,7 +121,7 @@ export default function App() {
     setCurrentView('main');
   };
 
-  const isDashboardView = ['dashboard', 'hour-history', 'supervisor'].includes(currentView);
+  const isDashboardView = ['dashboard', 'hour-history', 'request-pto', 'supervisor'].includes(currentView);
 
   return (
     <div className="app-root">
@@ -198,6 +198,13 @@ export default function App() {
                   >
                     Hour History
                   </button>
+                  <button
+                    type="button"
+                    className={`nav-item ${currentView === 'request-pto' ? 'active' : ''}`}
+                    onClick={() => handleSelectPage('request-pto')}
+                  >
+                    Request PTO
+                  </button>
 
                   {loggedInUser?.isSupervisor && (
                     <>
@@ -255,6 +262,10 @@ export default function App() {
 
             {currentView === 'hour-history' && (
               <HourHistory UserID={loggedInUser} />
+            )}
+
+            {currentView === 'request-pto' && (
+              <RequestPTO UserID={loggedInUser} />
             )}
 
             {currentView === 'supervisor' && loggedInUser?.isSupervisor && (

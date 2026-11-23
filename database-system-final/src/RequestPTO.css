@@ -1,0 +1,72 @@
+.pto-card {
+  border: 2px solid #ffffff;
+  padding: 2rem 2.25rem;
+  border-radius: 4px;
+  width: 100%;
+  max-width: 540px;
+  min-width: 0;
+  background: #1a1a1a;
+  color: #ffffff;
+  font-family: monospace;
+  box-sizing: border-box;
+}
+
+.pto-card h2 {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  font-size: 1.3rem;
+}
+
+.pto-card .input-group {
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.pto-card .input-group label {
+  margin-bottom: 0.4rem;
+  font-size: 0.95rem;
+}
+
+.pto-card .input-group input,
+.pto-card .input-group textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  background: #2a2a2a;
+  border: 1px solid #555;
+  color: #fff;
+  border-radius: 3px;
+  font-family: monospace;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+}
+
+.pto-card .input-group textarea {
+  resize: vertical;
+}
+
+.pto-card .input-group input:focus,
+.pto-card .input-group textarea:focus {
+  outline: none;
+  border-color: #ffffff;
+}
+
+.pto-card .submit-btn {
+  margin-top: 1rem;
+  padding: 0.6rem 1.75rem;
+  background: transparent;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 3px;
+  cursor: pointer;
+  font-weight: bold;
+  font-family: monospace;
+  font-size: 0.95rem;
+}
+
+.pto-card .submit-btn:hover {
+  background: #fff;
+  color: #000;
+}

@@ -8,8 +8,8 @@ export default function HourHistory({ UserID }) {
 
     // 2. EMPLOYEE HOUR LOGS STATE (MOCK DATA FOR FRONTEND TESTING)
     // TODO: Replace this mock array with '[]' once the GET
-    // request in useEffect below is connected to the database
-    const [hourLogs, setHourLogs] = useState([
+    // request in useEffect below is connected to the database for the setHourLogs
+    const [hourLogs, /*setHourLogs*/] = useState([
         { id: 1, date: '2026-11-16', clockIn: '8:00 AM', clockOut: '4:30 PM', total: 8.5, status: 'Approved' },
         { id: 2, date: '2026-11-17', clockIn: '8:15 AM', clockOut: '4:45 PM', total: 8.5, status: 'Pending' },
         { id: 3, date: '2026-11-18', clockIn: '9:00 AM', clockOut: '1:00 PM', total: 4.0, status: 'Pending' },
