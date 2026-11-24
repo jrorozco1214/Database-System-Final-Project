@@ -5,6 +5,7 @@ import Login from './Login';
 import EnterHours from './EnterHours';
 import HourHistory from './HourHistory';
 import RequestPTO from './RequestPTO';
+import PTO from './PTO';
 import './App.css';
 
 //--------------USED FOR BACKEND CALLS----------------
@@ -131,6 +132,10 @@ export default function App() {
           onSelectCreateAccount={() => setCurrentView('create-account')} 
         />
       )}
+
+      {/* <div>
+        <PTO />
+      </div> */}
 
       {currentView === 'create-account' && (
         <CreateAccount
