@@ -3,13 +3,14 @@ import MainPage from './MainPage';
 import CreateAccount from './CreateAccount';
 import Login from './Login';
 import EnterHours from './EnterHours';
+import HourHistory from './HourHistory';
+import RequestPTO from './RequestPTO';
 import './App.css';
 
 //--------------USED FOR BACKEND CALLS----------------
-import axios, { all } from "axios"
-const baseUrl = "http://127.0.0.1:5000"
+//import axios, { all } from "axios"
+//const baseUrl = "http://127.0.0.1:5000"
 //-----------------------------------------------------
-
 export default function App() {
   const [currentView, setCurrentView] = useState('main');
   
@@ -17,18 +18,46 @@ export default function App() {
   const [registeredUser, setRegisteredUser] = useState(null);
   const [loggedInUser, setLoggedInUser] = useState(null);
 
+  // Controls whether the slide-out menu is open or not
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  // Live 12 hour clock
+  const [currentTime, setCurrentTime] = useState(() =>
+    new Date().toLocaleTimeString([], {
+      hour: 'numeric',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    })
+  );
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(
+        new Date().toLocaleTimeString([], {
+          hour: 'numeric',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+        })
+      );
+    }, 1000);
+    
+    return () => clearInterval(timer);
+  }, []);
+
   // 1. Capture user data from CreateAccount
   const handleAccountCreated = async (userData) => {
-    
     //---IMPORTANT------
     //the userData is from onCreateAccountSuccess
     //-----------------
 
     //here is where the data will be POSTED to the data base
-    const data = await axios.post('http://127.0.0.1:5000/Employee', userData)
+    // const data = await axios.post('http://127.0.0.1:5000/Employee', userData)
 
-    //setRegisteredUser(userData); // Save the name and details!, I dont think this is needed
-    console.log('Account created successfully! Please log in.');
+    // //setRegisteredUser(userData); // Save the name and details!, I dont think this is needed
+    // console.log('Account created successfully! Please log in.');
+    setRegisteredUser(userData);
     setCurrentView('main');
   };
 
@@ -42,30 +71,57 @@ export default function App() {
 
     //Here is where we will be testing to see if a user is in the database or not
     //If the user is not in the database then they will be alerted by the catch
-    try {
-      const response = await axios.get(`http://127.0.0.1:5000/Employee/${loginData.userName}/${loginData.password}`);
+    // try {
+    //   // const response = await axios.get(`http://127.0.0.1:5000/Employee/${loginData.userName}/${loginData.password}`);
 
 
-      //here is where the first name and last name are being stored to be used when login in
-      //and it will show their name and department that they're apart of
-      const completeUser = {
-        firstName: response["data"]["Single Employee"]["firstName"],
-        lastName: response["data"]["Single Employee"]["lastName"],
-        department: 'Engineering'
-      };
+    //   // //here is where the first name and last name are being stored to be used when login in
+    //   // //and it will show their name and department that they're apart of
+    //   // const completeUser = {
+    //   //   firstName: response["data"]["Single Employee"]["firstName"],
+    //   //   lastName: response["data"]["Single Employee"]["lastName"],
+    //   //   department: 'Engineering'
+    //   // };
 
-      console.log(completeUser)
+    //   console.log(completeUser)
 
-      setLoggedInUser(completeUser);
-      setCurrentView('dashboard');
+    //   setLoggedInUser(completeUser);
+    //   setCurrentView('dashboard');
 
-    } catch(error) {
+    // } catch(error) {
 
-      alert("Username or password is incorrect, please try again")
-    }
+    //   alert("Username or password is incorrect, please try again")
+    // }
+
+    const completeUser = {
+      id: loginData.id ?? 1,
+      userName: loginData.userName || loginData.username || 'user',
+      firstName: registeredUser?.firstName || loginData.firstName || loginData.firstname || 'First Name',
+      lastName: registeredUser?.lastName || loginData.lastName || 'Last Name',
+      department: registeredUser?.department || loginData.department || 'Department',
+      isSupervisor: loginData.isSupervisor ?? true,
+    };
+
+    setLoggedInUser(completeUser);
+    setIsMenuOpen(false);
+    setCurrentView('dashboard');
+
     //Showing the username and password
     console.log("The username is: " + loginData.username + "\n Password: " + loginData.password);
   };
+
+  const handleSelectPage = (pageName) => {
+    setCurrentView(pageName);
+    setIsMenuOpen(false);
+  };
+
+  const handleLogout = () => {
+    setLoggedInUser(null);
+    setIsMenuOpen(false);
+    setCurrentView('main');
+  };
+
+  const isDashboardView = ['dashboard', 'hour-history', 'request-pto', 'supervisor'].includes(currentView);
 
   return (
     <div className="app-root">
@@ -86,6 +142,7 @@ export default function App() {
             //handleAccountCreated
             //--------------------------
           } 
+          onBack={() => setCurrentView('main')} //This makes the back button return to main page
           goToLogin={() => setCurrentView('login')} 
         />
       )}
@@ -100,13 +157,125 @@ export default function App() {
             //handle Login Successs
             //----------------------------
           } 
+          onBack={() => setCurrentView('main')}
           goToCreate={() => setCurrentView('create-account')}
         />
-      )
-      }
+      )}
 
-      {currentView === 'dashboard' && (
-        <EnterHours UserID={loggedInUser} />
+      {isDashboardView && (
+        <div className="dashboard-layout">
+          {/* Pop-out sidebar menu when the ☰ button is clicked */}
+          {isMenuOpen && (
+            <div className="sidebar-overlay" onClick={() => setIsMenuOpen(false)}>
+              <nav 
+                className="sidebar-drawer"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="sidebar-header">
+                  <h3>Menu</h3>
+                  <button
+                    type="button"
+                    className="close-btn"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="sidebar-links">
+                  <p className="menu-section-label">Pages</p>
+                  <button
+                    type="button"
+                    className={`nav-item ${currentView === 'dashboard' ? 'active' : ''}`}
+                    onClick={() => handleSelectPage('dashboard')}
+                  >
+                    Enter Hours
+                  </button>
+                  <button 
+                    type="button"
+                    className={`nav-item ${currentView === 'hour-history' ? 'active' : ''}`}
+                    onClick={() => handleSelectPage('hour-history')}
+                  >
+                    Hour History
+                  </button>
+                  <button
+                    type="button"
+                    className={`nav-item ${currentView === 'request-pto' ? 'active' : ''}`}
+                    onClick={() => handleSelectPage('request-pto')}
+                  >
+                    Request PTO
+                  </button>
+
+                  {loggedInUser?.isSupervisor && (
+                    <>
+                      <p className="menu-section-label">Supervisor</p>
+                      <button 
+                        type="button"
+                        className={`nav-item ${currentView === 'supervisor' ? 'active' : ''}`}
+                        onClick={() => handleSelectPage('supervisor')}
+                      >
+                        Supervisor View
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                <div className="sidebar-footer">
+                  <button
+                    type="button"
+                    className="nav-item logout-btn"
+                    onClick={handleLogout}
+                  >
+                    Log Out
+                  </button>
+                </div>
+              </nav>  
+            </div>
+          )}
+
+          {/* Header with ☰ button, app title, user name, department, and live clock */}
+          <header className="app-header">
+            <button
+              type="button"
+              className="menu-icon"
+              onClick={() => setIsMenuOpen(true)}
+              aria-label="Open menu"
+            >
+              ☰
+            </button>
+
+            <h1 className="app-title">(C)Lock-In</h1>
+
+            <div className="user-info-header">
+              <p>{loggedInUser?.firstName || 'First Name'}</p>
+              <p>{loggedInUser?.lastName || 'Last Name'}</p>
+              <p>{loggedInUser?.department || 'Department'}</p>
+              <p className="real-time">{currentTime}</p>
+            </div>
+          </header>
+
+          {/* Main content area - lands on Enter Hours ('dashboard') after login */}
+          <main className="content-container">
+            {currentView === 'dashboard' && (
+              <EnterHours UserID={loggedInUser} />
+            )}
+
+            {currentView === 'hour-history' && (
+              <HourHistory UserID={loggedInUser} />
+            )}
+
+            {currentView === 'request-pto' && (
+              <RequestPTO UserID={loggedInUser} />
+            )}
+
+            {currentView === 'supervisor' && loggedInUser?.isSupervisor && (
+              <div className="hours-card">
+                <h2>Supervisor View</h2>
+                <p>Supervisor controls go here.</p>
+              </div>
+            )}
+          </main>
+        </div>
       )}
     </div>
   );

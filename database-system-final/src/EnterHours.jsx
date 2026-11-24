@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import './EnterHours.css';
 
 export default function EnterHours({ UserID }) {
@@ -11,17 +11,20 @@ export default function EnterHours({ UserID }) {
     const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString());
 
     // Effect to set up the live clock interval
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setCurrentTime(new Date().toLocaleTimeString());
-        }, 1000);
-
-        // Cleanup interval when component unmounts
-        return () => clearInterval(timer);
-    }, []);
 
     const handleSubmit = (e) => {
         e.preventDefault();
+
+        const payload = {
+            emplyeeId: UserID?.id ?? null,
+            clockInDate,
+            clockInTime,
+            clockOutDate,
+            clockOutTime,
+        };
+
+        // TODO: POST payload to flask backend
+        // await axios.post('${baseUrl}/Timesheet', payload);
 
         console.log('Hours submitted:', {
             clockIn: `${clockInDate} ${clockInTime}`,
@@ -33,18 +36,6 @@ export default function EnterHours({ UserID }) {
 
     return (
         <div className="dashboard-layout">
-            <header className="app-header">
-                <div className="menu-icon">☰</div>
-                <h1 className="app-title">(C)Lock-In</h1>
-                <div className="user-info-header">
-                    <p>{UserID?.firstName || 'First Name'}</p>
-                    <p>{UserID?.lastName || 'Last Name'}</p>
-                    <p>{UserID?.department || 'Department'}</p>
-                    {/* Displays live updated time */}
-                    <p className="real-time">{currentTime}</p>
-                </div>
-            </header>
-
             <main className="content-container">
                 <form className="hours-card" onSubmit={handleSubmit}>
                     <h2>Enter Hours</h2>
