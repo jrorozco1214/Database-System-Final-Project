@@ -73,6 +73,8 @@ export default function App() {
     //Here is where we will be testing to see if a user is in the database or not
     //If the user is not in the database then they will be alerted by the catch
     // try {
+
+          //this is where we are checking to see if the employee exist or not
     //   // const response = await axios.get(`http://127.0.0.1:5000/Employee/${loginData.userName}/${loginData.password}`);
 
 
@@ -125,6 +127,8 @@ export default function App() {
   const isDashboardView = ['dashboard', 'hour-history', 'request-pto', 'supervisor'].includes(currentView);
 
   return (
+
+    //Main Create Account and Login Page
     <div className="app-root">
       {currentView === 'main' && (
         <MainPage 
@@ -137,6 +141,7 @@ export default function App() {
         <PTO />
       </div> */}
 
+      {/* Create Account Page */}
       {currentView === 'create-account' && (
         <CreateAccount
           onCreateAccountSuccess={
@@ -152,6 +157,7 @@ export default function App() {
         />
       )}
 
+      {/* Login Page */}
       {currentView === 'login' && (
         <Login 
           onLoginSuccess={
@@ -187,6 +193,7 @@ export default function App() {
                   </button>
                 </div>
 
+                {/* Side bar tabs */}
                 <div className="sidebar-links">
                   <p className="menu-section-label">Pages</p>
                   <button
