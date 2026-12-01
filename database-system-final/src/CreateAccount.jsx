@@ -1,11 +1,26 @@
 import { useState, useEffect } from 'react'
 import './CreateAccount.css'
-//import axios from "axios" // Commented out becuase Flask/backend isnt running on my pc (Josh B)
+import axios from "axios" // Commented out becuase Flask/backend isnt running on my pc (Josh B)
 
-//const baseUrl = "http://127.0.0.1:5000"
+const baseUrl = "http://127.0.0.1:5000"
+
+
+async function getDepartmentList(){
+
+    const departmentList = await axios.get(`http://127.0.0.1:5000/Department/departmentNames`);
+
+    const departmentNames = departmentList["data"]["Department Names"]
+
+    return departmentNames;
+}
 
 
 export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
+
+    const dList = getDepartmentList();
+    console.log(dList);
+
+    console.log(typeof(dList))
 
     const [userName, setUsername] = useState('')
     const [password, setPassword] = useState('')
@@ -55,14 +70,15 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
     // }, [])
 
     return (
+
         <div className="create-account-container">
             <form className="create-account-form" onSubmit={handleSubmit}>
                 {/* Top-left Back Button */}
                 <button type="button" onClick={onBack} className="back-btn">
                    ← Back 
                 </button>
-                
-                
+
+
                 <h2>(C)Lock-In</h2>
 
                 <div className="input-group">
@@ -105,7 +121,7 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
                     />
                 </div>
 
-                {/* <div className="input-group">
+                <div className="input-group">
                     <label>Department:</label>
                     <input
                         type="text"
@@ -113,7 +129,18 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
                         onChange={(e) => setDepartment(e.target.value)}
                         required
                     />
-                </div> */}
+
+                    <select 
+                        value = {department}
+                        onChange = {(e) => setDepartment(e.target.value)}
+                        required>
+                            {Object.values(dList).map(dList => (
+                                <option key = {dList.key} value = {dList.departmentName}>
+                                    {dList.departmentName}
+                                </option>
+                            ))}
+                    </select>
+                </div>
 
                 <button type="submit" onClick={() => console.log("Raw button click detected")}>Create Account</button>
             </form>

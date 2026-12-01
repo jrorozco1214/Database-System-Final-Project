@@ -1,5 +1,5 @@
 from flask import Blueprint, request
-from models import db, Department, format_Department
+from models import db, Department, format_Department,format_Department_Names
 
 departmentAPI = Blueprint('department', __name__)
 
@@ -28,4 +28,15 @@ def getAllDepartments():
     for i in allDepartments: #this loops over and grabs all the employees that are in the database
         departmentList.append(format_Department(i)) #this is the function that we create earlier in order to format the data
     
-    return {"Employees": departmentList}
+    return {"Department": departmentList}
+
+@departmentAPI.route('/Department/departmentNames', methods = ['GET'])
+def getAllDepartmentsNames():
+
+    allDepartments = db.session.query(Department.departmentName).all()
+    departmentNames = []
+
+    for i in allDepartments:
+        departmentNames.append(format_Department_Names(i))
+
+    return {"Department Names": departmentNames}

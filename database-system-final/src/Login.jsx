@@ -9,7 +9,7 @@ export default function LoginPage({ onLoginSuccess, onBack }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    const mockUser = { //this is where we would make a call to verify if the user is there or not then we would redirect to the inside of the program
+    const mockUser = {
       userName: username,
       password: password,
     };

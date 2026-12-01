@@ -9,8 +9,8 @@ import PTO from './PTO';
 import './App.css';
 
 //--------------USED FOR BACKEND CALLS----------------
-//import axios, { all } from "axios"
-//const baseUrl = "http://127.0.0.1:5000"
+import axios, { all } from "axios"
+const baseUrl = "http://127.0.0.1:5000"
 //-----------------------------------------------------
 export default function App() {
   const [currentView, setCurrentView] = useState('main');
@@ -54,10 +54,10 @@ export default function App() {
     //-----------------
 
     //here is where the data will be POSTED to the data base
-    // const data = await axios.post('http://127.0.0.1:5000/Employee', userData)
+    const data = await axios.post('http://127.0.0.1:5000/Employee', userData)
 
-    // //setRegisteredUser(userData); // Save the name and details!, I dont think this is needed
-    // console.log('Account created successfully! Please log in.');
+    //setRegisteredUser(userData); // Save the name and details! dont think this is needed
+    console.log('Account created successfully! Please log in.');
     setRegisteredUser(userData);
     setCurrentView('main');
   };
@@ -72,45 +72,74 @@ export default function App() {
 
     //Here is where we will be testing to see if a user is in the database or not
     //If the user is not in the database then they will be alerted by the catch
-    // try {
+    try {
 
-          //this is where we are checking to see if the employee exist or not
-    //   // const response = await axios.get(`http://127.0.0.1:5000/Employee/${loginData.userName}/${loginData.password}`);
+      //this is where we are checking to see if the employee exist or not
+      const singleUser = await axios.get(`http://127.0.0.1:5000/Employee/${loginData.userName}/${loginData.password}`);
+
+      console.log(singleUser)
+
+      //here is where the first name and last name are being stored to be used when login in
+      //and it will show their name and department that they're apart of
+      const completeUser = {
+        departmentId: singleUser["data"]["Single Employee"]["departmentId"],
+        departmentName: null,
+        employeeId: singleUser["data"]["Single Employee"]["employeeId"],
+        firstName: singleUser["data"]["Single Employee"]["firstName"],
+        lastName: singleUser["data"]["Single Employee"]["lastName"],
+        userName: singleUser["data"]["Single Employee"]["userName"],
+        isSupervisor: false
+      };
 
 
-    //   // //here is where the first name and last name are being stored to be used when login in
-    //   // //and it will show their name and department that they're apart of
-    //   // const completeUser = {
-    //   //   firstName: response["data"]["Single Employee"]["firstName"],
-    //   //   lastName: response["data"]["Single Employee"]["lastName"],
-    //   //   department: 'Engineering'
-    //   // };
+      //Do a get request to get the data in the department
+      const departmentList = await axios.get(`http://127.0.0.1:5000/Department`);
 
-    //   console.log(completeUser)
+      //Getting specifically the data array
+      const departmentCleaned = departmentList["data"]["Department"];
 
-    //   setLoggedInUser(completeUser);
-    //   setCurrentView('dashboard');
+      console.log(departmentCleaned);
 
-    // } catch(error) {
+      //loop over the supervisor ids and see if this completeUser.employeeId is = to a supervisor id in the department table
+      //this will assign get the name of the deparment and will the assign the correct name to whichever employee is apart of that department
+      //and will show up as the department name in the home screen
+      //this will then show the tab for supervisors
+      for(let i = 0; i < departmentCleaned.length; i++){
 
-    //   alert("Username or password is incorrect, please try again")
-    // }
+        if(completeUser.employeeId == departmentCleaned[i].supervisorId){
 
-    const completeUser = {
-      id: loginData.id ?? 1,
-      userName: loginData.userName || loginData.username || 'user',
-      firstName: registeredUser?.firstName || loginData.firstName || loginData.firstname || 'First Name',
-      lastName: registeredUser?.lastName || loginData.lastName || 'Last Name',
-      department: registeredUser?.department || loginData.department || 'Department',
-      isSupervisor: loginData.isSupervisor ?? true,
-    };
+          completeUser.isSupervisor = true;
+        }
 
-    setLoggedInUser(completeUser);
-    setIsMenuOpen(false);
-    setCurrentView('dashboard');
+        if(completeUser.departmentId == departmentCleaned[i].departmentId) {
 
-    //Showing the username and password
-    console.log("The username is: " + loginData.username + "\n Password: " + loginData.password);
+          completeUser.departmentName = departmentCleaned[i].departmentName;
+        }
+      }
+
+      console.log(completeUser);
+
+      setLoggedInUser(completeUser);
+      setIsMenuOpen(false);
+      setCurrentView('dashboard');
+
+    } catch(error) {
+
+      alert("Username or password is incorrect, please try again")
+    }
+
+    // const completeUser = {
+    //   id: loginData.id ?? 1,
+    //   userName: loginData.userName || loginData.username || 'user',
+    //   firstName: registeredUser?.firstName || loginData.firstName || loginData.firstname || 'First Name',
+    //   lastName: registeredUser?.lastName || loginData.lastName || 'Last Name',
+    //   department: registeredUser?.department || loginData.department || 'Department',
+    //   isSupervisor: loginData.isSupervisor ?? true,
+    // };
+
+    // setLoggedInUser(completeUser);
+    // setIsMenuOpen(false);
+    //setCurrentView('dashboard');
   };
 
   const handleSelectPage = (pageName) => {
@@ -265,7 +294,7 @@ export default function App() {
             <div className="user-info-header">
               <p>{loggedInUser?.firstName || 'First Name'}</p>
               <p>{loggedInUser?.lastName || 'Last Name'}</p>
-              <p>{loggedInUser?.department || 'Department'}</p>
+              <p>{loggedInUser?.departmentName || 'Department'}</p>
               <p className="real-time">{currentTime}</p>
             </div>
           </header>
