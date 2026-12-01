@@ -1,3 +1,7 @@
+.topDiv {
+  padding-bottom: 200px;
+}
+
 .dashboardLayout {
   background-color: #121212;
   color: #ffffff;
@@ -25,8 +29,12 @@
   color: #aaa;
 }
 
-.tableDiv{
-    height: 500px;
+tableDiv{
+    width: 800px;
+    height: 400px;
+    overflow: scroll;
+    display: flex;
+    transform: translate(20%, 25%);
 }
 
 .employeeTable {
