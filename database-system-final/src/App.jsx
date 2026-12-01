@@ -211,6 +211,10 @@ export default function App() {
                     Request PTO
                   </button>
 
+                  {/* This is where supervisor will have the verification to have it's tab 
+                      If this false the supervisor priviledges will not show up
+                  
+                  */}
                   {loggedInUser?.isSupervisor && (
                     <>
                       <p className="menu-section-label">Supervisor</p>
