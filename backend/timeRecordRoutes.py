@@ -10,7 +10,11 @@ def getTimeRecordGen():
     timeRecordDescription = request.json
 
     timeRecordObj = timeRecord(clockIn = timeRecordDescription["clockIn"],
-                               clockOut = timeRecordDescription["clockOut"])
+                               clockOut = timeRecordDescription["clockOut"],
+                               employeeId = timeRecordDescription["employeeId"],
+                               status = "Pending") # every new entry will start pending
+    # approverId and scheduleId will stay NULL until a supervisor acts
+    
     # employeeId = timeRecordDescription["employeeId"]
     # approverId = timeRecordDescription["approverId"]
     # scheduleId = timeRecordDescription["scheduleId"]
@@ -20,7 +24,7 @@ def getTimeRecordGen():
     db.session.add(timeRecordObj)
     db.session.commit()
 
-    return format_Time_Record(timeRecordObj)
+    return format_Time_Record(timeRecordObj), 201
 
 #This will get all the Time Records 
 @timeRecordAPI.route('/TimeRecord', methods = ['GET'])
@@ -37,9 +41,13 @@ def getAllTimeRecords():
 @timeRecordAPI.route('/TimeRecord/<int:employeeId>', methods = ['GET'])
 def getTimeRecord(employeeId):
 
-    timeRecord = db.one_or_404(db.select(timeRecord).filter_by(employeeId = employeeId))
+    # return every matching row opposed to just one, also previous "timeRecord" variable no longer used as locally in this function
+    records = db.session.scalars(
+        db.select(timeRecord)
+          .filter_by(employeeId = employeeId)
+          .order_by(timeRecord.clockIn.desc())   # newest shift first
+    ).all()
 
-    formatedTimeRecord = format_Time_Record(timeRecord)
-
-    return {"Employee Time": formatedTimeRecord}
+    # loop through and return all time records 
+    return {"Employee Time": [format_Time_Record(r) for r in records]}
 
