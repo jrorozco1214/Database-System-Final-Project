@@ -6,6 +6,7 @@ import EnterHours from './EnterHours';
 import HourHistory from './HourHistory';
 import RequestPTO from './RequestPTO';
 import PayGraph from './PayGraph';
+import Schedule from './Schedule';
 import './App.css';
 
 //--------------USED FOR BACKEND CALLS----------------
@@ -127,6 +128,7 @@ export default function App() {
     'hour-history',
     'request-pto',
     'pay-graph',
+    'schedule',
     'supervisor'
   ].includes(currentView);
 
@@ -223,6 +225,13 @@ export default function App() {
                   >
                     Pay Graph
                   </button>
+                  <button
+                    type="button"
+                    className={`nav-item ${currentView === 'schedule' ? 'active' : ''}`}
+                    onClick={() => handleSelectPage('schedule')}
+                  >
+                    Schedule
+                  </button>
 
                   {loggedInUser?.isSupervisor && (
                     <>
@@ -288,6 +297,10 @@ export default function App() {
 
             {currentView === 'pay-graph' && (
               <PayGraph UserID={loggedInUser} />
+            )}
+
+            {currentView === 'schedule' && (
+              <Schedule UserID={loggedInUser} />
             )}
 
             {currentView === 'supervisor' && loggedInUser?.isSupervisor && (

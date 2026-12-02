@@ -1,0 +1,139 @@
+.schedule-card {
+  border: 2px solid #ffffff;
+  padding: 2rem 2.25rem;
+  border-radius: 4px;
+  width: 100%;
+  max-width: 820px;
+  min-width: 0;
+  background: #1a1a1a;
+  color: #ffffff;
+  font-family: monospace;
+  box-sizing: border-box;
+}
+
+.schedule-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid #333;
+}
+
+.schedule-header h2 {
+  margin: 0 0 0.35rem 0;
+  font-size: 1.3rem;
+}
+
+.schedule-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #aaa;
+}
+
+.readonly-badge {
+  font-size: 0.75rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  color: #ddd;
+  border: 1px solid #666;
+  background: #242424;
+  padding: 0.3rem 0.6rem;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.schedule-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.schedule-filter-btn {
+  padding: 0.5rem 0.9rem;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid #555;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: monospace;
+  font-size: 0.85rem;
+}
+
+.schedule-filter-btn:hover {
+  border-color: #ffffff;
+  background: #242424;
+}
+
+.schedule-filter-btn.active {
+  background: #ffffff;
+  color: #121212;
+  border-color: #ffffff;
+  font-weight: bold;
+}
+
+.schedule-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: #121212;
+  border: 1px solid #333;
+  border-radius: 3px;
+  font-size: 0.9rem;
+  color: #ccc;
+}
+
+.schedule-summary strong {
+  color: #ffffff;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.schedule-table th,
+.schedule-table td {
+  text-align: left;
+  padding: 0.7rem 0.75rem;
+  border-bottom: 1px solid #333;
+}
+
+.schedule-table th {
+  color: #aaa;
+  font-weight: bold;
+  border-bottom: 2px solid #555;
+}
+
+.schedule-table tbody tr:hover {
+  background: #222222;
+}
+
+.shift-status {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #555;
+  border-radius: 3px;
+  font-size: 0.8rem;
+  color: #ffffff;
+  background: #262626;
+}
+
+.empty-schedule {
+  text-align: center;
+  color: #888;
+  padding: 2rem 1rem;
+  margin: 0;
+}
