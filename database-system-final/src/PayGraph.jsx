@@ -15,7 +15,7 @@ export default function PayGraph({ UserID }) {
 
     // Mock daily/shift pay records for frontend testing
     // TODO: Replace or load from flask endpoint for UserID?.id
-    const [payRecords, setPayRecords] = useState([
+    const [payRecords, /*setPayRecords*/] = useState([
         {date: '2026-11-02', pay: 176},
         { date: '2026-11-05', pay: 198 },
         { date: '2026-11-12', pay: 176 },
@@ -71,8 +71,8 @@ export default function PayGraph({ UserID }) {
         // Pre-populate empty buckets accross the selected range so quiet periods still show
         const cursor = new Date(start);
         while (cursor <= end) {
-            let key = '';
-            let label = '';
+            let key;
+            let label;
 
             if (mode === 'day') {
                 key = cursor.toISOString().slice(0, 10);
@@ -84,7 +84,7 @@ export default function PayGraph({ UserID }) {
                 key = `${y}-${m}`;
                 label = cursor.toLocaleDateString([], { month: 'short', year: '2-digit'});
                 cursor.setMonth(cursor.getMonth() + 1);
-                cursor.setDAte(1);
+                cursor.setDate(1);
             } else {
                 const y = cursor.getFullYear();
                 key = `${y}`;
@@ -93,8 +93,11 @@ export default function PayGraph({ UserID }) {
                 cursor.setMonth(0, 1);
             }
 
-            if (!bucketMap.has(key)) {
-                bucketMap.set(key, { key, label, amount: 0 });
+            const bucketKey = key;
+            const bucketLabel = label;
+
+            if (!bucketMap.has(bucketKey)) {
+                bucketMap.set(bucketKey, { key: bucketKey, label: bucketLabel, amount: 0 });
             }
         }
 
@@ -105,7 +108,7 @@ export default function PayGraph({ UserID }) {
                 continue;
             }
 
-            let key = '';
+            let key;
             if (mode === 'day') {
                 key = recDate.toISOString().slice(0, 10);
             } else if (mode === 'month') {
@@ -135,7 +138,7 @@ export default function PayGraph({ UserID }) {
         const end = now.toISOString().slice(0, 10);
 
         if (preset === 'month') {
-            const s = new Date(now.getFullYear(), now.getMonth, 1).toISOString().slice(0, 10);
+            const s = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
             setStartDate(s);
             setEndDate(end);
         } else if (preset === 'year') {
@@ -156,7 +159,134 @@ export default function PayGraph({ UserID }) {
     const svgWidth = Math.max(480, buckets.length * (barWidth + gap) + 60);
 
     return (
-        
-    )
+        <div className="pay-graph-card">
+            <div className="pay-graph-header">
+                <h2>Pay Overview</h2>
+                <span className="grouping badge">
+                    Grouped by: <strong>{bucketMode.toUpperCase()}</strong>
+                </span>
+            </div>
 
+            <div className="range-controls">
+                <div className="date-field">
+                    <label htmlFor="pay-start-date">From:</label>
+                    <input
+                        id="pay-start-date"
+                        type="date"
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                    />
+                </div>
+
+                <div className="date-field">
+                    <label htmlFor="pay-end-date">To:</label>
+                    <input
+                        id="pay-end-date"
+                        type="date"
+                        value={endDate}
+                        onChange={(e) => setEndDate(e.target.value)}
+                    />
+                </div>
+
+                <div className="preset-buttons">
+                    <button type="button" className="preset-btn" onClick={() => applyPreset('month')}>
+                        This Month
+                    </button>
+                    <button type="button" className="preset-btn" onClick={() => applyPreset('year')}>
+                        This Year
+                    </button>
+                    <button type="button" className="preset-btn" onClick={() => applyPreset('5years')}>
+                        Last 5 Years
+                    </button>
+                </div>
+            </div>
+
+            <div className="pay-summary-bar">
+                <div>
+                    Total in Range: <strong>${totalPay.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                </div>
+                <div className="rate-inline">
+                    <label htmlFor="mock-rate">Rate ($/hr):</label>
+                    <input
+                        id="mock-rate"
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        value={hourlyRate}
+                        onChange={(e) => setHourlyRate(Number(e.target.value))}
+                    />
+                </div>
+            </div>
+
+            <div className="chart-scroll-box">
+                {buckets.length === 0 ? (
+                    <p className="empty-chart-msg">Select a valid start and end date range.</p>
+                ) : (
+                    <svg
+                        viewBox={`0 0 ${svgWidth} ${chartHeight + 48}`}
+                        width={svgWidth}
+                        height={chartHeight + 48}
+                        className="pay-svg"
+                        role="img"
+                        aria-label={`Pay chart grouped by ${bucketMode}`}
+                    >
+                        {/* Baseline */}
+                        <line
+                            x1="20"
+                            y1={chartHeight}
+                            x2={svgWidth - 20}
+                            y2={chartHeight}
+                            stroke="#555"
+                            strokeWidth="2"
+                        />
+
+                        {buckets.map((bucket, idx) => {
+                            const barHeight = 
+                                bucket.amount > 0
+                                    ? Math.max(6, Math.round((bucket.amount / maxAmount) * (chartHeight - 28)))
+                                    : 0;
+                            const x = 30 + idx * (barWidth + gap);
+                            const y = chartHeight - barHeight;
+
+                            return (
+                                <g key={bucket.key}>
+                                    <title>{`${bucket.label}: $${bucket.amount.toFixed(2)}`}</title>
+                                    <rect
+                                        x={x}
+                                        y={y}
+                                        width={barWidth}
+                                        height={barHeight}
+                                        fill={bucket.amount > 0 ? '#ffffff' : '#2a2a2a'}
+                                        rx="2"
+                                    />
+                                    {bucket.amount > 0 && (
+                                        <text
+                                            x={x + barWidth / 2}
+                                            y={y - 6}
+                                            textAnchor="middle"
+                                            fill="#ccc"
+                                            fontSize="10"
+                                            fontFamily="monospace"
+                                        >
+                                            ${Math.round(bucket.amount)}
+                                        </text>
+                                    )}
+                                    <text
+                                        x={x + barWidth / 2}
+                                        y={chartHeight + 18}
+                                        textAnchor="middle"
+                                        fill="#aaa"
+                                        fontSize="10"
+                                        fontFamily="monospace"
+                                    >
+                                        {bucket.label}
+                                    </text>
+                                </g>
+                            );  
+                        })}
+                    </svg>
+                )}
+            </div>
+        </div>
+    );
 }

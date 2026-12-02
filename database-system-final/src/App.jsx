@@ -5,7 +5,7 @@ import Login from './Login';
 import EnterHours from './EnterHours';
 import HourHistory from './HourHistory';
 import RequestPTO from './RequestPTO';
-import PTO from './PTO';
+import PayGraph from './PayGraph';
 import './App.css';
 
 //--------------USED FOR BACKEND CALLS----------------
@@ -122,7 +122,13 @@ export default function App() {
     setCurrentView('main');
   };
 
-  const isDashboardView = ['dashboard', 'hour-history', 'request-pto', 'supervisor'].includes(currentView);
+  const isDashboardView = [
+    'dashboard',
+    'hour-history',
+    'request-pto',
+    'pay-graph',
+    'supervisor'
+  ].includes(currentView);
 
   return (
     <div className="app-root">
@@ -210,6 +216,13 @@ export default function App() {
                   >
                     Request PTO
                   </button>
+                  <button
+                    type="button"
+                    className={`nav-item ${currentView === 'pay-graph' ? 'active' : ''}`}
+                    onClick={() => handleSelectPage('pay-graph')}
+                  >
+                    Pay Graph
+                  </button>
 
                   {loggedInUser?.isSupervisor && (
                     <>
@@ -271,6 +284,10 @@ export default function App() {
 
             {currentView === 'request-pto' && (
               <RequestPTO UserID={loggedInUser} />
+            )}
+
+            {currentView === 'pay-graph' && (
+              <PayGraph UserID={loggedInUser} />
             )}
 
             {currentView === 'supervisor' && loggedInUser?.isSupervisor && (
