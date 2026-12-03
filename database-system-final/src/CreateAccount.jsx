@@ -24,7 +24,7 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
             console.log("Inside of create account getting department list");
             console.log(departmentNames);
             setOptions(departmentNames["data"]["Department Names"]);
-            setDepartmentObj(department);
+            setDepartmentObj(department["data"]);
         }
         fetchData();
     }, [])
@@ -51,19 +51,22 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
     const [departmentId, setDepartmentId] = useState('')
     const [department, setDepartment] = useState('')
 
-    const departmentIdNames = departmentObj["data"]["Department Ids and Names"];
+    const departmentIdNames = departmentObj;
+
 
     //console.log(departmentIdNames);
 
-    for(let i = 0; i < departmentIdNames.length; i++){
+    //console.log(departmentIdNames);
 
-        if(department == departmentIdNames[i].departmentName){
+    // for(let i = 0; i < departmentIdNames.length; i++){
 
-            setDepartmentId(departmentIdNames[i].departmentId);
-        }
+    //     if(department == departmentIdNames[i].departmentName){
 
-        console.log(i);
-    }
+    //         setDepartmentId(departmentIdNames[i].departmentId);
+    //     }
+
+    //     console.log(i);
+    // }
 
     const handleSubmit = async (e) => {
         e.preventDefault();
