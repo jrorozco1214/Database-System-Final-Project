@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import './RequestPTO.css';
+import axios from 'axios';
+const baseUrl = 'http://127.0.0.1:5000';
 
 export default function RequestPTO({ UserID }) {
   const [startDate, setStartDate] = useState('');
@@ -9,22 +11,26 @@ export default function RequestPTO({ UserID }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const payload = {
-      employeeId: UserID?.id ?? null,
-      startDate,
-      endDate,
-      reason,
-    };
+    if (endDate < startDate) {
+      alert('End date cannot be before start date.');
+      return;
+    }
 
-    // TODO (BACKEND DEV): POST PTO request to Flask backend
-    // await axios.post(`${baseUrl}/PTO`, payload);
-
-    console.log('PTO request submitted:', payload);
-    alert('PTO request submitted!');
-
-    setStartDate('');
-    setEndDate('');
-    setReason('');
+    try {
+      await axios.post(`${baseUrl}/RequestTimeOff`, {
+        employeeId: UserID?.id ?? 1,
+        startDate,
+        endDate,
+        typeRequested: 'PTO',
+      });
+      alert('PTO request submitted!');
+      setStartDate('');
+      setEndDate('');
+      setReason('');
+    } catch (error) {
+      console.error('Failed to submit PTO request:', error);
+      alert('Could not submit PTO request. Please try again.');
+    }
   };
 
   return (

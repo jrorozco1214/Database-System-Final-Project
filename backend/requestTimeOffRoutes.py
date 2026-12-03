@@ -1,5 +1,6 @@
 from flask import Blueprint, request
 from models import db, requestTimeOff, format_Request_Time_Off
+from datetime import date
 
 requestTimeOffAPI = Blueprint('requestTimeOff', __name__)
 
@@ -12,15 +13,19 @@ def createRequestTimeOff():
 
     requestTimeOffObj = requestTimeOff(startDate = requestTimeOffDescription["startDate"],
                                        endDate = requestTimeOffDescription["endDate"],
-                                       dateRequested = requestTimeOffDescription["dateRequested"],
-                                       typeRequested = requestTimeOffDescription["typeRequested"])
+                                       dateRequested = date.today().isoformat(),
+                                       typeRequested = requestTimeOffDescription["typeRequested"],
+                                       employeeId = requestTimeOffDescription["employeeId"],
+                                       status = "Pending")
+    # approverId / dateDecided stay NULL until a supervisor decides
+
     #employeeId = requestTimeOffDescription["employeeId"],
     #approverId = requestTimeOffDescription["approverId"]
     
-    formatedrequestTimeOff = format_Request_Time_Off(requestTimeOffObj)
     db.session.add(requestTimeOffObj)
     db.session.commit()
-    return {"Requested Time Off": formatedrequestTimeOff}
+
+    return {"Requested Time Off": format_Request_Time_Off(requestTimeOffObj)}, 201
 
 #This will get all the requested timeoff based on the requestId
 @requestTimeOffAPI.route('/RequestTimeOff', methods = ['GET'])
