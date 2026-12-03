@@ -5,7 +5,8 @@ import Login from './Login';
 import EnterHours from './EnterHours';
 import HourHistory from './HourHistory';
 import RequestPTO from './RequestPTO';
-import PTO from './PTO';
+import PayGraph from './PayGraph';
+import Schedule from './Schedule';
 import './App.css';
 
 //--------------USED FOR BACKEND CALLS----------------
@@ -124,7 +125,14 @@ export default function App() {
     setCurrentView('main');
   };
 
-  const isDashboardView = ['dashboard', 'hour-history', 'request-pto', 'supervisor'].includes(currentView);
+  const isDashboardView = [
+    'dashboard',
+    'hour-history',
+    'request-pto',
+    'pay-graph',
+    'schedule',
+    'supervisor'
+  ].includes(currentView);
 
   return (
 
@@ -217,6 +225,20 @@ export default function App() {
                   >
                     Request PTO
                   </button>
+                  <button
+                    type="button"
+                    className={`nav-item ${currentView === 'pay-graph' ? 'active' : ''}`}
+                    onClick={() => handleSelectPage('pay-graph')}
+                  >
+                    Pay Graph
+                  </button>
+                  <button
+                    type="button"
+                    className={`nav-item ${currentView === 'schedule' ? 'active' : ''}`}
+                    onClick={() => handleSelectPage('schedule')}
+                  >
+                    Schedule
+                  </button>
 
                   {/* This is where supervisor will have the verification to have it's tab 
                       If this false the supervisor priviledges will not show up
@@ -282,6 +304,14 @@ export default function App() {
 
             {currentView === 'request-pto' && (
               <RequestPTO UserID={loggedInUser} />
+            )}
+
+            {currentView === 'pay-graph' && (
+              <PayGraph UserID={loggedInUser} />
+            )}
+
+            {currentView === 'schedule' && (
+              <Schedule UserID={loggedInUser} />
             )}
 
             {currentView === 'supervisor' && loggedInUser?.isSupervisor && (
