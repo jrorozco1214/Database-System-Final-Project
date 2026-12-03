@@ -54,6 +54,9 @@ export default function App() {
     //-----------------
 
     //here is where the data will be POSTED to the data base
+    console.log("the user data");
+    console.log(userData);
+
     const data = await axios.post('http://127.0.0.1:5000/Employee', userData)
 
     //setRegisteredUser(userData); // Save the name and details! dont think this is needed
@@ -83,7 +86,6 @@ export default function App() {
       //and it will show their name and department that they're apart of
       const completeUser = {
         departmentId: singleUser["data"]["Single Employee"]["departmentId"],
-        departmentName: null,
         employeeId: singleUser["data"]["Single Employee"]["employeeId"],
         firstName: singleUser["data"]["Single Employee"]["firstName"],
         lastName: singleUser["data"]["Single Employee"]["lastName"],

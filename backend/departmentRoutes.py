@@ -1,5 +1,5 @@
 from flask import Blueprint, request
-from models import db, Department, format_Department,format_Department_Names
+from models import db, Department, format_Department,format_Department_Names, format_Department_Ids_Names
 
 departmentAPI = Blueprint('department', __name__)
 
@@ -30,6 +30,7 @@ def getAllDepartments():
     
     return {"Department": departmentList}
 
+#give you all the department names
 @departmentAPI.route('/Department/departmentNames', methods = ['GET'])
 def getAllDepartmentsNames():
 
@@ -39,4 +40,22 @@ def getAllDepartmentsNames():
     for i in allDepartments:
         departmentNames.append(format_Department_Names(i))
 
+    #print(departmentNames)
     return {"Department Names": departmentNames}
+
+#give you the department names and their id's
+@departmentAPI.route('/Department/departmentIds/departmentNames', methods = ['GET'])
+def getAllDepartmentNamesNIds():
+
+    allDepartments = db.session.query(
+        Department.departmentId,
+        Department.departmentName
+        ).all()
+    departmentNames = []
+
+    for i in allDepartments:
+        departmentNames.append(format_Department_Ids_Names(i))
+
+    print("inside of this department ids and department names ")
+    print(departmentNames)
+    return {"Department Ids and Names": departmentNames}
