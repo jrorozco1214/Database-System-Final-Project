@@ -1,46 +1,45 @@
+import { useState, useEffect } from 'react';
 import './ViewDepartmentEmployees.css'
 
 export default function ViewDepartmentEmployees({UserID}){
-    function inputTable(){
-        
-    }
+
+    // Temp data for testing frontend
+    //id: number, FirstName: String, LastName: String, HourlyRate: number
+    const [employeeLogs] = useState([
+        { id: 1, FirstName: 'Jane', LastName: 'Doe', HourlyRate: 22 },
+        { id: 2, FirstName: 'John', LastName: 'Doe', HourlyRate: 20 },
+        { id: 3, FirstName: 'Jane', LastName: 'Doe', HourlyRate: 15 },
+    ]);
 
     return (
-        <div className="topDiv">
-            <div className="dashbaordLayout">
-                <header className="appHeader">
-                    <div className="menuIcon">☰</div>
-                    <h1 className="appTitle">(C)Lock-In</h1>
-                    <div className="userInfoHeader">
-                        <p>{UserID?.firstName || 'First Name'}</p>
-                        <p>{UserID?.lastName || 'Last Name'}</p>
-                        <p>{UserID?.department || 'Department'}</p>
-                        <p className="realTime">Real Time</p>
-                    </div>
-                </header>
+        <div className="employee-table-card">
+            <div className="employee-table-header">
+                <h2>Department Employee Table</h2>
+            </div>
 
-                <div className="tableDiv">
-                    <table className="employeeTable">
+            <div className="table-wrapper">
+                <table className="employee-table">
+                    <thead>
                         <tr>
-                            <th><u>First Name</u></th>
-                            <th><u>Last Name</u></th>
-                            <th><u>Hourly Rate</u></th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Hourly Rate</th>
+                            <th></th>
                         </tr>
-                        <tr>
-                            <td>First Name</td>
-                            <td>Last Name</td>
-                            <td>Hourly Rate</td>
-                            <button className="editButton">Edit</button>
-                        </tr>
-                        <tr>
-                            <td>First Name</td>
-                            <td>Last Name</td>
-                            <td>Hourly Rate</td>
-                            <button className="editButton">Edit</button>
-                        </tr>
-                    </table>
-                </div>
+                    </thead>
+                    <tbody> 
+                        {/* this is where the table displays its info */}
+                        {employeeLogs.map((entry) => (
+                            <tr key={entry.id}>
+                                <td>{entry.FirstName}</td>
+                                <td>{entry.LastName}</td>
+                                <td>{entry.HourlyRate}</td>
+                                <td><button>Edit</button></td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
             </div>
         </div>
-    )
+    );
 }

@@ -1,52 +1,84 @@
-.topDiv {
-  padding-bottom: 200px;
-}
-
-.dashboardLayout {
-  background-color: #121212;
+.employee-table-card {
+  border: 2px solid #ffffff;
+  padding: 2.5rem;
+  border-radius: 4px;
+  width: 100%;
+  max-width: 820px;
+  background: #1a1a1a;
   color: #ffffff;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
   font-family: monospace;
+  box-sizing: border-box;
 }
 
-.appHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: 1.5rem;
+.employee-table-header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
   border-bottom: 2px solid #333;
 }
 
-.appTitle {
-  font-size: 1.8rem;
+.employee-table-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
 }
 
-.userInfoHeader {
-  text-align: right;
+.employee-table-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.total-badge {
   font-size: 0.9rem;
   color: #aaa;
 }
 
-tableDiv{
-    width: 800px;
-    height: 400px;
-    overflow: scroll;
-    display: flex;
-    transform: translate(20%, 25%);
+.total-badge span {
+  color: #fff;
+  font-weight: bold;
 }
 
-.employeeTable {
-    border: 2px solid white;
-    width: 800px;
-    height: 200px;
-    justify-self: center;
-    transform: translate(0%, 50%);
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #333;
+  border-radius: 3px;
 }
 
-.editButton {
-    height: 40px;
-    width: 80px;
-    transform: translate(0%, 50%);
+.employee-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.employee-table th {
+  padding: 0.75rem 0.85rem;
+  background: #222;
+  border-bottom: 2px solid #444;
+  color: #aaa;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.employee-table td {
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid #2e2e2e;
+  color: #fff;
+}
+
+.employee-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.employee-table tbody tr:hover {
+  background-color: #242424;
+}
+
+.empty-row {
+  text-align: center !important;
+  color: #888 !important;
+  padding: 2rem !important;
 }
