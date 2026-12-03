@@ -1,3 +1,5 @@
+import axios from 'axios';
+const baseUrl = 'http://127.0.0.1:5000';
 import { useState, useEffect } from 'react';
 import './HourHistory.css';
 
@@ -9,12 +11,16 @@ export default function HourHistory({ UserID }) {
     // 2. EMPLOYEE HOUR LOGS STATE (MOCK DATA FOR FRONTEND TESTING)
     // TODO: Replace this mock array with '[]' once the GET
     // request in useEffect below is connected to the database for the setHourLogs
-    const [hourLogs, /*setHourLogs*/] = useState([
+
+    // change state from mock data to empty list, mock data below
+    const [hourLogs, setHourLogs] = useState([]);
+
+/** const [hourLogs, /*setHourLogs*//*] = useState([
         { id: 1, date: '2026-11-16', clockIn: '8:00 AM', clockOut: '4:30 PM', total: 8.5, status: 'Approved' },
         { id: 2, date: '2026-11-17', clockIn: '8:15 AM', clockOut: '4:45 PM', total: 8.5, status: 'Pending' },
         { id: 3, date: '2026-11-18', clockIn: '9:00 AM', clockOut: '1:00 PM', total: 4.0, status: 'Pending' },
     ]);
-
+**/
     // 3. LOAD EMPLOYEE HOUR HISTORY FROM FLASK BACKEND
     useEffect(() => {
         const fetchHourHistory = async () => {
@@ -23,6 +29,25 @@ export default function HourHistory({ UserID }) {
                 // if (!employeeId) return;
                 // const response = await axios.get(`${baseUrl}/Timesheet/Employee/${employeeId}`);
                 // setHourLogs(response.data);
+                const employeeId = UserID?.id;
+                if (!employeeId) return;
+
+                const response = await axios.get(`${baseUrl}/TimeRecord/${employeeId}`);
+
+                // clockIn/clockOut are Unix seconds (Float column), so convert for display
+                const rows = response.data["Employee Time"].map((r) => {
+                    const inTime = new Date(r.clockIn * 1000);
+                    const outTime = new Date(r.clockOut * 1000);
+                    return {
+                        id: r.recordId,
+                        date: inTime.toLocaleDateString(),
+                        clockIn: inTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+                        clockOut: outTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+                        total: (r.clockOut - r.clockIn) / 3600,   // seconds → hours
+                        status: r.status ?? 'Pending',
+                    };
+                });
+                setHourLogs(rows);
             } catch (error) {
                 console.error('Failed to load hour history: ', error);
             }
