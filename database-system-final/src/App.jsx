@@ -59,7 +59,7 @@ export default function App() {
 
     const data = await axios.post('http://127.0.0.1:5000/Employee', userData)
 
-    //setRegisteredUser(userData); // Save the name and details! dont think this is needed
+    setRegisteredUser(userData); // Save the name and details! dont think this is needed
     console.log('Account created successfully! Please log in.');
     setRegisteredUser(userData);
     setCurrentView('main');

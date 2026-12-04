@@ -135,6 +135,11 @@ def format_Department_Ids_Names(department):
         "departmentName": department.departmentName,
     }
 
+def format_Department_Id_Based_On_Name(department):
+    return {
+        "departmentId": department     
+    }
+
 class requestTimeOff(db.Model):
 
     __tablename__ = "RequestTimeOff"

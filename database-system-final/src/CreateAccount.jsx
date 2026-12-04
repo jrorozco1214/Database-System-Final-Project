@@ -4,11 +4,16 @@ import axios from "axios" // Commented out becuase Flask/backend isnt running on
 
 const baseUrl = "http://127.0.0.1:5000"
 
-
 export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
 
     const[options, setOptions] = useState([]);
-    const[departmentObj, setDepartmentObj] = useState([]);
+
+    const [userName, setUsername] = useState('')
+    const [password, setPassword] = useState('')
+    const [firstName, setFirstName] = useState('')
+    const [lastName, setLastName] = useState('')
+    const [department, setDepartment] = useState('')
+    const [departmentId, setDepartmentId] = useState('')
 
     //this will fetch the list of department and set it
     useEffect(() => {
@@ -16,15 +21,12 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
         const fetchData = async() => {
 
             const departmentNames =  await axios.get(`http://127.0.0.1:5000/Department/departmentNames`);
-            const department = await axios.get(`http://127.0.0.1:5000/Department/departmentIds/departmentNames`);
-
-            // console.log("The array based lookup");
-            // console.log(departmentNames["data"]["Department Names"]);
 
             console.log("Inside of create account getting department list");
             console.log(departmentNames);
-            setOptions(departmentNames["data"]["Department Names"]);
-            setDepartmentObj(department["data"]);
+            setOptions(departmentNames["data"]["Department Names"])
+            
+            //setDepartmentObj(department["data"]);
         }
         fetchData();
     }, [])
@@ -34,39 +36,24 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
     useEffect(() => {
         
         console.log("Updated options:", options);
-        console.log(departmentObj);
-    }, [options], [departmentObj]);
+    }, [options]);
 
-    
+    useEffect(() => {
 
-    // const dList = getDepartmentList();
-    // console.log(dList);
+        const fetchDepartmentId = async () => {
 
-    // console.log(typeof(dList))
+            const response = await axios.get(`http://127.0.0.1:5000/Department/${department}`);
 
-    const [userName, setUsername] = useState('')
-    const [password, setPassword] = useState('')
-    const [firstName, setFirstName] = useState('')
-    const [lastName, setLastName] = useState('')
-    const [departmentId, setDepartmentId] = useState('')
-    const [department, setDepartment] = useState('')
+            console.log("Department ID:", response.data["Department Id"]);
 
-    const departmentIdNames = departmentObj;
+            console.log(typeof(response.data["Department Id"]))
+            setDepartmentId(response.data["Department Id"]);
+        }
 
+        fetchDepartmentId();
 
-    //console.log(departmentIdNames);
+    }, [department])
 
-    //console.log(departmentIdNames);
-
-    // for(let i = 0; i < departmentIdNames.length; i++){
-
-    //     if(department == departmentIdNames[i].departmentName){
-
-    //         setDepartmentId(departmentIdNames[i].departmentId);
-    //     }
-
-    //     console.log(i);
-    // }
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -88,6 +75,7 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
         console.log('First Name:', firstName);
         console.log('Last Name:', lastName);
         console.log('Department:', department);
+        console.log('Department Id:', departmentId);
 
         console.log(mockUser)
 

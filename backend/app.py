@@ -20,7 +20,7 @@ app = Flask(__name__)
 #         "and fill in your database connection string."
 #     )
 # app.config["SQLALCHEMY_DATABASE_URI"] = db_url
-app.config["SQLALCHEMY_DATABASE_URI"] = 'postgresql://postgres:Cosmo1921!@localhost:5432/Database_Project'
+app.config["SQLALCHEMY_DATABASE_URI"] = 'postgresql://postgres:Cosmo1921!@localhost:5432/Database Class'
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 

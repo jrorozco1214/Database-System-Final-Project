@@ -48,8 +48,8 @@ def createEmployee():
                         
                         password = employeeDescription["password"],
                         #password = generate_password_hash(employeeDescription["password"]),
-                        hourlyRate = 0.0)
-    #departmentId = employeeDescription["departmentId"]                   
+                        hourlyRate = 0.0,
+                        departmentId = employeeDescription["departmentId"])                   
 
     #---------------What Josh Matthews Coded-----------
     # try/except block to ensure all usernames are unique
