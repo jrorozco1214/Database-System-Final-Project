@@ -7,6 +7,7 @@ import HourHistory from './HourHistory';
 import RequestPTO from './RequestPTO';
 import PayGraph from './PayGraph';
 import Schedule from './Schedule';
+import HourApproval from './HourApproval';
 import './App.css';
 
 //--------------USED FOR BACKEND CALLS----------------
@@ -131,7 +132,7 @@ export default function App() {
     'request-pto',
     'pay-graph',
     'schedule',
-    'supervisor'
+    'supervisor-hour-approval'
   ].includes(currentView);
 
   return (
@@ -249,10 +250,10 @@ export default function App() {
                       <p className="menu-section-label">Supervisor</p>
                       <button 
                         type="button"
-                        className={`nav-item ${currentView === 'supervisor' ? 'active' : ''}`}
-                        onClick={() => handleSelectPage('supervisor')}
+                        className={`nav-item ${currentView === 'supervisor-hour-approval' ? 'active' : ''}`}
+                        onClick={() => handleSelectPage('supervisor-hour-approval')}
                       >
-                        Supervisor View
+                        Hour Approval
                       </button>
                     </>
                   )}
@@ -314,11 +315,8 @@ export default function App() {
               <Schedule UserID={loggedInUser} />
             )}
 
-            {currentView === 'supervisor' && loggedInUser?.isSupervisor && (
-              <div className="hours-card">
-                <h2>Supervisor View</h2>
-                <p>Supervisor controls go here.</p>
-              </div>
+            {currentView === 'supervisor-hour-approval' && loggedInUser?.isSupervisor && (
+              <HourApproval UserID={loggedInUser} />
             )}
           </main>
         </div>
