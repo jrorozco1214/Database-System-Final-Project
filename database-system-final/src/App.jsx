@@ -5,6 +5,8 @@ import Login from './Login';
 import EnterHours from './EnterHours';
 import HourHistory from './HourHistory';
 import RequestPTO from './RequestPTO';
+import PTO from './PTO';
+import ViewDepartmentEmployees from './ViewDepartmentEmployees';
 import PayGraph from './PayGraph';
 import Schedule from './Schedule';
 import './App.css';
@@ -249,10 +251,10 @@ export default function App() {
                       <p className="menu-section-label">Supervisor</p>
                       <button 
                         type="button"
-                        className={`nav-item ${currentView === 'supervisor' ? 'active' : ''}`}
-                        onClick={() => handleSelectPage('supervisor')}
+                        className={`nav-item ${currentView === 'supervisor-view-employees' ? 'active' : ''}`}
+                        onClick={() => handleSelectPage('supervisor-view-employees')}
                       >
-                        Supervisor View
+                        View Employees
                       </button>
                     </>
                   )}
@@ -314,11 +316,8 @@ export default function App() {
               <Schedule UserID={loggedInUser} />
             )}
 
-            {currentView === 'supervisor' && loggedInUser?.isSupervisor && (
-              <div className="hours-card">
-                <h2>Supervisor View</h2>
-                <p>Supervisor controls go here.</p>
-              </div>
+            {currentView === 'supervisor-view-employees' && loggedInUser?.isSupervisor && (
+              <ViewDepartmentEmployees UserID={loggedInUser} />
             )}
           </main>
         </div>
