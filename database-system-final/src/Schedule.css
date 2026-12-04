@@ -13,23 +13,27 @@
 
 .schedule-header {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.4rem;
   margin-bottom: 1.25rem;
-  padding-bottom: 0.75rem;
+  padding-bottom: 0.85rem;
   border-bottom: 2px solid #333;
 }
 
 .schedule-header h2 {
-  margin: 0 0 0.35rem 0;
-  font-size: 1.3rem;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-align: center;
 }
 
 .schedule-subtitle {
   margin: 0;
   font-size: 0.85rem;
   color: #aaa;
+  text-align: center;
 }
 
 .readonly-badge {
@@ -39,7 +43,7 @@
   color: #ddd;
   border: 1px solid #666;
   background: #242424;
-  padding: 0.3rem 0.6rem;
+  padding: 0.25rem 0.6rem;
   border-radius: 3px;
   white-space: nowrap;
 }
@@ -78,6 +82,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 1rem;
   margin-bottom: 1.25rem;
   padding: 0.75rem 1rem;
@@ -119,16 +124,6 @@
 
 .schedule-table tbody tr:hover {
   background: #222222;
-}
-
-.shift-status {
-  display: inline-block;
-  padding: 0.2rem 0.5rem;
-  border: 1px solid #555;
-  border-radius: 3px;
-  font-size: 0.8rem;
-  color: #ffffff;
-  background: #262626;
 }
 
 .empty-schedule {

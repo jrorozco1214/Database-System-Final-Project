@@ -18,13 +18,14 @@ function getWeekBounds(refDate, weekOffset = 0) {
 }
 
 export default function Schedule({ UserID }) {
-    const [filterMode, setFilterMode] = useState('all'); // 'all' | 'this-week' | 'next-week'
+    const [filterMode, setFilterMode] = useState('this-week'); // 'all' | 'this-week' | 'next-week'
 
     // Mock shift schedule rows for frontend testing
     // TODO: Replace or load from Flask endpoint for UserID?.id once schedule API is merged
-    const [shifts] = useState([
+    const [shifts, /*setShifts*/] = useState([
         {
             id: 1,
+            employeeName: 'John Doe',
             date: '2026-11-30',
             day: 'Mon',
             startTime: '08:00 AM',
@@ -35,16 +36,7 @@ export default function Schedule({ UserID }) {
         },
         {
             id: 2,
-            date: '2026-12-02',
-            day: 'Wed',
-            startTime: '08:00 AM',
-            endTime: '04:00 PM',
-            hours: 8,
-            location: 'Main Floor',
-            status: 'Confirmed',
-        },
-        {
-            id: 2,
+            employeeName: 'Bob Smith',
             date: '2026-12-02',
             day: 'Wed',
             startTime: '08:00 AM',
@@ -55,6 +47,18 @@ export default function Schedule({ UserID }) {
         },
         {
             id: 3,
+            employeeName: 'John Doe',
+            date: '2026-12-02',
+            day: 'Wed',
+            startTime: '08:00 AM',
+            endTime: '04:00 PM',
+            hours: 8,
+            location: 'Main Floor',
+            status: 'Confirmed',
+        },
+        {
+            id: 4,
+            employeeName: 'John Smith',
             date: '2026-12-04',
             day: 'Fri',
             startTime: '07:00 AM',
@@ -64,7 +68,8 @@ export default function Schedule({ UserID }) {
             status: 'Confirmed',
         },
         {
-            id: 4,
+            id: 5,
+            employeeName: 'Jane Doe',
             date: '2026-12-07',
             day: 'Mon',
             startTime: '08:00 AM',
@@ -74,7 +79,8 @@ export default function Schedule({ UserID }) {
              status: 'Confirmed',
         },
         {
-            id: 5,
+            id: 6,
+            employeeName: 'Billy Cole',
             date: '2026-12-09',
             day: 'Wed',
             startTime: '09:00 AM',
@@ -84,7 +90,8 @@ export default function Schedule({ UserID }) {
             status: 'Confirmed',
         },
         {
-            id: 6,
+            id: 7,
+            employeeName: 'Jill Neymian',
             date: '2026-12-11',
             day: 'Fri',
             startTime: '07:00 AM',
@@ -106,33 +113,17 @@ export default function Schedule({ UserID }) {
            //     console.error('Failed to load schedule:', error);
            // }
         //};
-    }, [UserID]);
+    }, [UserID, filterMode]);
 
     const filteredShifts = useMemo(() => {
         const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+        const weekOffset = filterMode === 'next-week' ? 1 : 0;
+        const { start, end } = getWeekBounds(now, weekOffset);
 
-        if (filterMode === 'this-week') {
-            const { start, end } = getWeekBounds(now, 0);
-            return shifts.filter((shift) => {
-                const d = new Date(`${shift.date}T00:00:00`);
-                return !Number.isNaN(d.getTime()) && d >= start & d <= end;
-            });
-        }
-
-        if (filterMode === 'next-week') {
-            const { start, end } = getWeekBounds(now, 1);
-            return shifts.filter((shift) => {
-                const d = new Date(`${shift.date}T00:00:00`);
-                return !Number.isNaN(d.getTime()) && d >= start & d <= end;
-            });
-        }
-
-        // 'all' -> all upcoming shifts (from today forward)
         return shifts.filter((shift) => {
             const d = new Date(`${shift.date}T00:00:00`);
-            return !Number.isNaN(d.getTime()) && d >= todayStart;
-        });
+            return !Number.isNaN(d.getTime()) && d >= start && d <= end;
+        })
     }, [shifts, filterMode]);
 
     const totalScheduledHours = useMemo(
@@ -140,11 +131,13 @@ export default function Schedule({ UserID }) {
         [filteredShifts]
     );
 
+    
+
     return (
         <div className="schedule-card">
             <div className="schedule-header">
                 <div>
-                    <h2>My Schedule</h2>
+                    <h2>Team Schedule</h2>
                     <p className="schedule-subtitle">
                         View-only shift schedule. Contact your supervisor for shift changes.
                     </p>
@@ -167,18 +160,11 @@ export default function Schedule({ UserID }) {
                 >
                     Next Week
                 </button>
-                <button
-                    type="button"
-                    className={`schedule-filter-button ${filterMode === 'all' ? 'active' : ''}`}
-                    onClick={() => setFilterMode('all')}
-                >
-                    All Upcoming
-                </button>
             </div>
 
             <div className="schedule-summary">
                 <span>
-                    Employee:{' '}
+                    Viewing as:{' '}
                     <strong>
                         {UserID?.firstName
                             ? `${UserID.firstName} ${UserID.LastName || ''}`.trim()
@@ -200,27 +186,23 @@ export default function Schedule({ UserID }) {
                     <table className="schedule-table">
                         <thead>
                             <tr>
+                                <th>Employee</th>
                                 <th>Date</th>
                                 <th>Day</th>
                                 <th>Start Time</th>
                                 <th>Hours</th>
-                                <th>Station / Dept</th>
-                                <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             {filteredShifts.map((shift) => (
                                 <tr key={shift.id}>
+                                    <td>{shift.employeeName}</td>
                                     <td>{shift.date}</td>
                                     <td>{shift.day}</td>
                                     <td>
                                         {shift.startTime} - {shift.endTime}
                                     </td>
                                     <td>{shift.hours}</td>
-                                    <td>{shift.location || UserID?.department || 'General'}</td>
-                                    <td>
-                                        <span className="shift-status">{shift.status || 'Scheduled'}</span>
-                                    </td>
                                 </tr>
                             ))}
                         </tbody>
