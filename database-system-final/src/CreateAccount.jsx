@@ -1,32 +1,71 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import './CreateAccount.css'
-//import axios from "axios" // Commented out becuase Flask/backend isnt running on my pc (Josh B)
+import axios from "axios" // Commented out becuase Flask/backend isnt running on my pc (Josh B)
 
-//const baseUrl = "http://127.0.0.1:5000"
-
+const baseUrl = "http://127.0.0.1:5000"
 
 export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
+
+    const[options, setOptions] = useState([]);
 
     const [userName, setUsername] = useState('')
     const [password, setPassword] = useState('')
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
     const [department, setDepartment] = useState('')
+    const [departmentId, setDepartmentId] = useState('')
+
+    //this will fetch the list of department and set it
+    useEffect(() => {
+
+        const fetchData = async() => {
+
+            const departmentNames =  await axios.get(`http://127.0.0.1:5000/Department/departmentNames`);
+
+            console.log("Inside of create account getting department list");
+            console.log(departmentNames);
+            setOptions(departmentNames["data"]["Department Names"])
+            
+            //setDepartmentObj(department["data"]);
+        }
+        fetchData();
+    }, [])
+
+    //Had to use AI for this because I kept hitting a wall
+    //This will update the depList once each time  
+    useEffect(() => {
+        
+        console.log("Updated options:", options);
+    }, [options]);
+
+    useEffect(() => {
+
+        const fetchDepartmentId = async () => {
+
+            const response = await axios.get(`http://127.0.0.1:5000/Department/${department}`);
+
+            console.log("Department ID:", response.data["Department Id"]);
+
+            console.log(typeof(response.data["Department Id"]))
+            setDepartmentId(response.data["Department Id"]);
+        }
+
+        fetchDepartmentId();
+
+    }, [department])
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         const mockUser = {
-            //id: null,
             userName: userName,
             password: password,
             firstName: firstName,
             lastName: lastName,
-            //department: department
+            department: department,
+            departmentId: departmentId
         };
-
-        //here is where the post request will take place
-       //const data = await axios.post('http://127.0.0.1:5000/Employee', mockUser)
 
         console.log("Data was sent")
 
@@ -36,6 +75,7 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
         console.log('First Name:', firstName);
         console.log('Last Name:', lastName);
         console.log('Department:', department);
+        console.log('Department Id:', departmentId);
 
         console.log(mockUser)
 
@@ -55,14 +95,15 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
     // }, [])
 
     return (
+
         <div className="create-account-container">
             <form className="create-account-form" onSubmit={handleSubmit}>
                 {/* Top-left Back Button */}
                 <button type="button" onClick={onBack} className="back-btn">
                    ← Back 
                 </button>
-                
-                
+
+
                 <h2>(C)Lock-In</h2>
 
                 <div className="input-group">
@@ -105,20 +146,24 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
                     />
                 </div>
 
-                {/* <div className="input-group">
+                <div className="input-group">
                     <label>Department:</label>
-                    <input
-                        type="text"
-                        value={department}
-                        onChange={(e) => setDepartment(e.target.value)}
-                        required
-                    />
-                </div> */}
+                    <select 
+                        value = {department}
+                        onChange = {(e) => setDepartment(e.target.value)}
+                        required>
+                            {options.map((value, index) => {
+                                return (
+                                    <option key={index} value={value.departmentName}>
+                                        {value.departmentName}
+                                    </option>
+                                )
+                            })}
+                    </select>
+                </div>
 
                 <button type="submit" onClick={() => console.log("Raw button click detected")}>Create Account</button>
             </form>
         </div>
     )
-
-
 }

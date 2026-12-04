@@ -48,8 +48,8 @@ def createEmployee():
                         
                         password = employeeDescription["password"],
                         #password = generate_password_hash(employeeDescription["password"]),
-                        hourlyRate = 0.0)
-    #departmentId = employeeDescription["departmentId"]                   
+                        hourlyRate = 0.0,
+                        departmentId = employeeDescription["departmentId"])                   
 
     #---------------What Josh Matthews Coded-----------
     # try/except block to ensure all usernames are unique
@@ -88,7 +88,7 @@ def getAllEmployees():
 @employeeAPI.route('/Employee/<string:userName>/<string:password>', methods = ['GET'])
 def getAEmployeeUserNamePassword(userName, password):
 
-    employee = db.one_or_404(db.select(Employee).filter_by(userName = userName, password = password))
+    employee = db.session.execute(db.select(Employee).filter_by(userName = userName, password = password)).scalar_one_or_none()
     #employee = db.get_or_404(Employee, (employeeId, lastName))
     formattedEmployee = format_Employee(employee)
 

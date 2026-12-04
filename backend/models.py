@@ -122,6 +122,24 @@ def format_Department(department):
         "supervisorId": department.supervisorId #foreign key
     }
 
+def format_Department_Names(department):
+    return {
+
+        "departmentName": department.departmentName
+    }
+
+def format_Department_Ids_Names(department):
+    return {
+
+        "departmentId": department.departmentId,
+        "departmentName": department.departmentName,
+    }
+
+def format_Department_Id_Based_On_Name(department):
+    return {
+        "departmentId": department     
+    }
+
 class requestTimeOff(db.Model):
 
     __tablename__ = "RequestTimeOff"
