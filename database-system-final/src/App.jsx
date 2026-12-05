@@ -5,6 +5,8 @@ import Login from './Login';
 import EnterHours from './EnterHours';
 import HourHistory from './HourHistory';
 import RequestPTO from './RequestPTO';
+import PTO from './PTO';
+import SupervisorSchedule from './supervisorSchedule';
 //import PTO from './PTO';
 import ViewDepartmentEmployees from './ViewDepartmentEmployees';
 import PayGraph from './PayGraph';
@@ -167,6 +169,7 @@ export default function App() {
     'schedule',
     'supervisor-hour-approval'
   ].includes(currentView);
+  //const isDashboardView = ['dashboard', 'hour-history', 'request-pto', 'supervisor-schedule'].includes(currentView);
 
   return (
 
@@ -296,6 +299,15 @@ export default function App() {
                       >
                         View Employees
                       </button>
+
+                      <button 
+                        type="button"
+                        className={`nav-item ${currentView === 'supervisor-schedule' ? 'active' : ''}`}
+                        onClick={() => handleSelectPage('supervisor-schedule')}
+                      >
+                        Supervisor Schedule
+                      </button>
+                      
                     </>
                   )}
                 </div>
@@ -362,6 +374,10 @@ export default function App() {
 
             {currentView === 'supervisor-view-employees' && loggedInUser?.isSupervisor && (
               <ViewDepartmentEmployees UserID={loggedInUser} />
+            )}
+
+            {currentView === 'supervisor-schedule' && loggedInUser?.isSupervisor && (
+              <SupervisorSchedule UserID={loggedInUser} />
             )}
           </main>
         </div>
