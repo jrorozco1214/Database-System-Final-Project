@@ -6,6 +6,7 @@ import EnterHours from './EnterHours';
 import HourHistory from './HourHistory';
 import RequestPTO from './RequestPTO';
 import PTO from './PTO';
+import SupervisorSchedule from './supervisorSchedule';
 import './App.css';
 
 //--------------USED FOR BACKEND CALLS----------------
@@ -122,7 +123,7 @@ export default function App() {
     setCurrentView('main');
   };
 
-  const isDashboardView = ['dashboard', 'hour-history', 'request-pto', 'supervisor'].includes(currentView);
+  const isDashboardView = ['dashboard', 'hour-history', 'request-pto', 'supervisor-schedule'].includes(currentView);
 
   return (
     <div className="app-root">
@@ -216,10 +217,10 @@ export default function App() {
                       <p className="menu-section-label">Supervisor</p>
                       <button 
                         type="button"
-                        className={`nav-item ${currentView === 'supervisor' ? 'active' : ''}`}
-                        onClick={() => handleSelectPage('supervisor')}
+                        className={`nav-item ${currentView === 'supervisor-schedule' ? 'active' : ''}`}
+                        onClick={() => handleSelectPage('supervisor-schedule')}
                       >
-                        Supervisor View
+                        Supervisor Schedule
                       </button>
                     </>
                   )}
@@ -273,11 +274,8 @@ export default function App() {
               <RequestPTO UserID={loggedInUser} />
             )}
 
-            {currentView === 'supervisor' && loggedInUser?.isSupervisor && (
-              <div className="hours-card">
-                <h2>Supervisor View</h2>
-                <p>Supervisor controls go here.</p>
-              </div>
+            {currentView === 'supervisor-schedule' && loggedInUser?.isSupervisor && (
+              <SupervisorSchedule UserID={loggedInUser} />
             )}
           </main>
         </div>
