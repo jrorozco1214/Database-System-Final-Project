@@ -134,7 +134,8 @@ export default function App() {
     'request-pto',
     'pay-graph',
     'schedule',
-    'supervisor-hour-approval'
+    'supervisor-hour-approval',
+    'supervisor-view-employees'
   ].includes(currentView);
 
   return (
