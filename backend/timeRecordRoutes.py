@@ -1,5 +1,7 @@
 from flask import Blueprint, request
-from models import db, timeRecord, format_Time_Record
+from datetime import date
+from models import db, timeRecord, format_Time_Record, Employee, Department
+
 
 timeRecordAPI = Blueprint('timeRecord', __name__)
 
@@ -51,3 +53,41 @@ def getTimeRecord(employeeId):
     # loop through and return all time records 
     return {"Employee Time": [format_Time_Record(r) for r in records]}
 
+# Pending work hours for every employee in the departments this supervisor runs
+@timeRecordAPI.route('/TimeRecord/pending/<int:supervisorId>', methods = ['GET'])
+def getPendingTimeRecords(supervisorId):
+
+    rows = db.session.execute(
+        db.select(timeRecord, Employee.firstName, Employee.lastName)
+          .join(Employee, timeRecord.employeeId == Employee.employeeId)   # explicit: TimeRecord has 2 FKs to Employee
+          .join(Department, Employee.departmentId == Department.departmentId)
+          .where(Department.supervisorId == supervisorId,
+                 timeRecord.status == "Pending",
+                 timeRecord.employeeId != supervisorId)                  # no self-approval
+          .order_by(timeRecord.clockIn)
+    ).all()
+
+    return {"Pending": [
+        {**format_Time_Record(r), "firstName": first, "lastName": last}
+        for r, first, last in rows
+    ]}
+
+# Supervisor approves or denies one time record
+@timeRecordAPI.route('/TimeRecord/<int:recordId>/status', methods = ['PATCH'])
+def decideTimeRecord(recordId):
+
+    data = request.json
+    newStatus = data.get("status")
+    if newStatus not in ("Approved", "Denied"):
+        return {"error": "status must be Approved or Denied"}, 400
+
+    record = db.get_or_404(timeRecord, recordId)          # lookup by primary key
+    if record.status != "Pending":
+        return {"error": f"Record already {record.status}"}, 409
+
+    record.status = newStatus
+    record.approverId = data.get("approverId")
+    record.dateApproved = date.today().isoformat()
+    db.session.commit()
+
+    return format_Time_Record(record)
