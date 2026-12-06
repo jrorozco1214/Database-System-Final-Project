@@ -7,6 +7,7 @@ export default function RequestPTO({ UserID }) {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [reason, setReason] = useState('');
+  const [hoursRequested, setHoursRequested] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -18,15 +19,17 @@ export default function RequestPTO({ UserID }) {
 
     try {
       await axios.post(`${baseUrl}/RequestTimeOff`, {
-        employeeId: UserID?.id ?? 1,
+        employeeId: UserID?.employeeId,
         startDate,
         endDate,
         typeRequested: 'PTO',
+        hoursRequested: Number(hoursRequested),
       });
       alert('PTO request submitted!');
       setStartDate('');
       setEndDate('');
       setReason('');
+      setHoursRequested('');
     } catch (error) {
       console.error('Failed to submit PTO request:', error);
       alert('Could not submit PTO request. Please try again.');
@@ -55,6 +58,19 @@ export default function RequestPTO({ UserID }) {
           type="date"
           value={endDate}
           onChange={(e) => setEndDate(e.target.value)}
+          required
+        />
+      </div>
+
+      <div className="input-group">
+        <label htmlFor="pto-hours">Hours Requested:</label>
+        <input
+          id="pto-hours"
+          type="number"
+          min="0.25"
+          step="0.25"
+          value={hoursRequested}
+          onChange={(e) => setHoursRequested(e.target.value)}
           required
         />
       </div>

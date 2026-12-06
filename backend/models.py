@@ -150,6 +150,7 @@ class requestTimeOff(db.Model):
     typeRequested = db.Column(db.String(15))
     dateDecided = db.Column(db.String(15))
     status = db.Column(db.String(15))
+    hoursRequested = db.Column(db.Float)
 
     #foreign keys
     employeeId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
@@ -165,6 +166,7 @@ def format_Request_Time_Off(timeOff):
         "typeRequested": timeOff.typeRequested,
         "dateDecided": timeOff.dateDecided,
         "status": timeOff.status,
+        "hoursRequested": timeOff.hoursRequested,
         "employeeId": timeOff.employeeId, #foreign key
         "approverId": timeOff.approverId #foreign key
     }

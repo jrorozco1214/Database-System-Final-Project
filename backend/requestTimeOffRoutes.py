@@ -11,12 +11,19 @@ def createRequestTimeOff():
 
     requestTimeOffDescription = request.json
 
+    # check if hours requested exists before accessing 
+    hours = requestTimeOffDescription.get("hoursRequested")
+    if hours is None or float(hours) <= 0:
+        return {"error": "hoursRequested must be greater than 0"}, 400
+
     requestTimeOffObj = requestTimeOff(startDate = requestTimeOffDescription["startDate"],
                                        endDate = requestTimeOffDescription["endDate"],
                                        dateRequested = date.today().isoformat(),
                                        typeRequested = requestTimeOffDescription["typeRequested"],
                                        employeeId = requestTimeOffDescription["employeeId"],
-                                       status = "Pending")
+                                       status = "Pending",
+                                       hoursRequested = float(hours))
+    
     # approverId / dateDecided stay NULL until a supervisor decides
 
     #employeeId = requestTimeOffDescription["employeeId"],
