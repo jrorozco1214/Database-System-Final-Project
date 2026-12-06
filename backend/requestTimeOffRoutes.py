@@ -1,6 +1,6 @@
-from flask import Blueprint, request
-from models import db, requestTimeOff, format_Request_Time_Off
 from datetime import date
+from flask import Blueprint, request
+from models import db, requestTimeOff, format_Request_Time_Off, Employee, Department
 
 requestTimeOffAPI = Blueprint('requestTimeOff', __name__)
 
@@ -11,12 +11,19 @@ def createRequestTimeOff():
 
     requestTimeOffDescription = request.json
 
+    # check if hours requested exists before accessing 
+    hours = requestTimeOffDescription.get("hoursRequested")
+    if hours is None or float(hours) <= 0:
+        return {"error": "hoursRequested must be greater than 0"}, 400
+
     requestTimeOffObj = requestTimeOff(startDate = requestTimeOffDescription["startDate"],
                                        endDate = requestTimeOffDescription["endDate"],
                                        dateRequested = date.today().isoformat(),
                                        typeRequested = requestTimeOffDescription["typeRequested"],
                                        employeeId = requestTimeOffDescription["employeeId"],
-                                       status = "Pending")
+                                       status = "Pending",
+                                       hoursRequested = float(hours))
+    
     # approverId / dateDecided stay NULL until a supervisor decides
 
     #employeeId = requestTimeOffDescription["employeeId"],
@@ -38,3 +45,42 @@ def getAllRequestedTimeOff():
         requestedTimeOffList.append(format_Request_Time_Off(i)) #this is the function that we create earlier in order to format the data
     
     return {"Employees": requestedTimeOffList}
+
+# Pending PTO requests for every employee in the departments this supervisor runs
+@requestTimeOffAPI.route('/RequestTimeOff/pending/<int:supervisorId>', methods = ['GET'])
+def getPendingTimeOff(supervisorId):
+
+    rows = db.session.execute(
+        db.select(requestTimeOff, Employee.firstName, Employee.lastName)
+          .join(Employee, requestTimeOff.employeeId == Employee.employeeId)   # explicit: 2 FKs to Employee
+          .join(Department, Employee.departmentId == Department.departmentId)
+          .where(Department.supervisorId == supervisorId,
+                 requestTimeOff.status == "Pending",
+                 requestTimeOff.employeeId != supervisorId)                  # no self-approval
+          .order_by(requestTimeOff.startDate)
+    ).all()
+
+    return {"Pending": [
+        {**format_Request_Time_Off(r), "firstName": first, "lastName": last}
+        for r, first, last in rows
+    ]}
+
+# Supervisor approves or denies one PTO request
+@requestTimeOffAPI.route('/RequestTimeOff/<int:requestId>/status', methods = ['PATCH'])
+def decideTimeOff(requestId):
+
+    data = request.json
+    newStatus = data.get("status")
+    if newStatus not in ("Approved", "Denied"):
+        return {"error": "status must be Approved or Denied"}, 400
+
+    timeOff = db.get_or_404(requestTimeOff, requestId)
+    if timeOff.status != "Pending":
+        return {"error": f"Request already {timeOff.status}"}, 409
+
+    timeOff.status = newStatus
+    timeOff.approverId = data.get("approverId")
+    timeOff.dateDecided = date.today().isoformat()
+    db.session.commit()
+
+    return format_Request_Time_Off(timeOff)

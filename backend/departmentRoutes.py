@@ -9,15 +9,16 @@ def createDepartment():
     departmentDescription = request.json
 
     #have to add the foregin key still
-    departmentObj = Department(departmentName = departmentDescription["departmentName"])
-    
-    # supervisorId = departmentDescription["supervisorId"]
+    departmentObj = Department(departmentName = departmentDescription["departmentName"],
+                               # .get allows department to exist before its supervisor does if its not set yet
+                               supervisorId = departmentDescription.get("supervisorId"))
 
     formatedDepartment = format_Department(departmentObj)
 
     db.session.add(departmentObj)
     db.session.commit()
-    return {"Departments": formatedDepartment}
+    
+    return {"Departments": format_Department(departmentObj)}, 201
 
 @departmentAPI.route('/Department', methods = ['GET'])
 def getAllDepartments():
