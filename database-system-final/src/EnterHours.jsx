@@ -2,6 +2,8 @@
 // const baseUrl = 'http://127.0.0.1:5000';
 import { useState } from 'react';
 import './EnterHours.css';
+import axios, { all } from "axios"
+const baseUrl = "http://127.0.0.1:5000"
 
 export default function EnterHours({ UserID }) {
     const [clockInDate, setClockInDate] = useState('');
@@ -14,29 +16,31 @@ export default function EnterHours({ UserID }) {
 
     // Effect to set up the live clock interval
 
+    //console.log(UserID)
+
     const handleSubmit = async (e) => {
-        // e.preventDefault();
+        e.preventDefault();
 
-        // // models.py stores clockIn/clockOut as Float, so send Unix seconds
-        // const clockIn = new Date(`${clockInDate}T${clockInTime}`).getTime() / 1000;
-        // const clockOut = new Date(`${clockOutDate}T${clockOutTime}`).getTime() / 1000;
+        // models.py stores clockIn/clockOut as Float, so send Unix seconds
+        const clockIn = new Date(`${clockInDate}T${clockInTime}`).getTime() / 1000;
+        const clockOut = new Date(`${clockOutDate}T${clockOutTime}`).getTime() / 1000;
 
-        // if (clockOut <= clockIn) {
-        //     alert('Clock out must be after clock in.');
-        //     return;
-        // }
+        if (clockOut <= clockIn) {
+            alert('Clock out must be after clock in.');
+            return;
+        }
 
-        // try {
-        //     await axios.post(`${baseUrl}/TimeRecord`, {
-        //         employeeId: UserID?.id ?? 1,
-        //         clockIn,
-        //         clockOut,
-        //     });
-        //     alert('Hours submitted successfully!');
-        // } catch (error) {
-        //     console.error('Failed to submit hours:', error);
-        //     alert('Could not submit hours. Please try again.');
-        // }
+        try {
+            await axios.post(`${baseUrl}/TimeRecord`, {
+                employeeId: UserID.employeeId,
+                clockIn,
+                clockOut,
+            });
+            alert('Hours submitted successfully!');
+        } catch (error) {
+            console.error('Failed to submit hours:', error);
+            alert('Could not submit hours. Please try again.');
+        }
     };
 
     return (

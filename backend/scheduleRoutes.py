@@ -1,5 +1,5 @@
 from flask import Blueprint, request
-from models import db, Schedule, format_Schedule
+from models import db, Schedule, format_Schedule, format_Schedule_Of_An_Employee
 from sqlalchemy.exc import IntegrityError
 
 scheduleAPI = Blueprint('schedule', __name__)
@@ -33,6 +33,25 @@ def getAllSchedule():
     for i in allSchedules: #this loops over and grabs all the employees that are in the database
         scheduleList.append(format_Schedule(i)) #this is the function that we create earlier in order to format the data
     
-    return {"Employees": scheduleList}
+    return {"Schedule": scheduleList}
+
+#get a specific employee based on their id and return there schedule
+@scheduleAPI.route('/Schedule/<int:employeeId>', methods = ['GET'])
+def getEmployeeSchedule(employeeId):
+
+    employeeSchedule = db.session.scalars(db.select(Schedule).where(Schedule.employeeId == employeeId)).all()
+
+    print(employeeSchedule)
+
+    employeeScheduleList = []
+
+    for i in employeeSchedule:
+        employeeScheduleList.append(format_Schedule_Of_An_Employee(i))
+
+    print(employeeScheduleList)
+
+    return {"Schedule": employeeScheduleList}
+
+
 
 

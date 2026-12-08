@@ -1,3 +1,6 @@
+import axios from 'axios';
+const baseUrl = 'http://127.0.0.1:5000';
+
 import { useEffect, useMemo, useState } from 'react';
 import './Schedule.css';
 
@@ -19,106 +22,131 @@ function getWeekBounds(refDate, weekOffset = 0) {
 
 export default function Schedule({ UserID }) {
     const [filterMode, setFilterMode] = useState('this-week'); // 'all' | 'this-week' | 'next-week'
+    const [shifts, setShifts] = useState([]);
 
     // Mock shift schedule rows for frontend testing
     // TODO: Replace or load from Flask endpoint for UserID?.id once schedule API is merged
-    const [shifts, /*setShifts*/] = useState([
-        {
-            id: 1,
-            employeeName: 'John Doe',
-            date: '2026-11-30',
-            day: 'Mon',
-            startTime: '08:00 AM',
-            endTime: '04:00 PM',
-            hours: 8,
-            location: 'Main Floor',
-            status: 'Confirmed',
-        },
-        {
-            id: 2,
-            employeeName: 'Bob Smith',
-            date: '2026-12-02',
-            day: 'Wed',
-            startTime: '08:00 AM',
-            endTime: '04:00 PM',
-            hours: 8,
-            location: 'Main Floor',
-            status: 'Confirmed',
-        },
-        {
-            id: 3,
-            employeeName: 'John Doe',
-            date: '2026-12-02',
-            day: 'Wed',
-            startTime: '08:00 AM',
-            endTime: '04:00 PM',
-            hours: 8,
-            location: 'Main Floor',
-            status: 'Confirmed',
-        },
-        {
-            id: 4,
-            employeeName: 'John Smith',
-            date: '2026-12-04',
-            day: 'Fri',
-            startTime: '07:00 AM',
-            endTime: '05:00 PM',
-            hours: 10,
-            location: 'Operations',
-            status: 'Confirmed',
-        },
-        {
-            id: 5,
-            employeeName: 'Jane Doe',
-            date: '2026-12-07',
-            day: 'Mon',
-            startTime: '08:00 AM',
-            endTime: '04:00 PM',
-            hours: 8,
-            location: 'Main Floor',
-             status: 'Confirmed',
-        },
-        {
-            id: 6,
-            employeeName: 'Billy Cole',
-            date: '2026-12-09',
-            day: 'Wed',
-            startTime: '09:00 AM',
-            endTime: '05:00 PM',
-            hours: 8,
-            location: 'Front Desk',
-            status: 'Confirmed',
-        },
-        {
-            id: 7,
-            employeeName: 'Jill Neymian',
-            date: '2026-12-11',
-            day: 'Fri',
-            startTime: '07:00 AM',
-            endTime: '05:00 PM',
-            hours: 10,
-            location: 'Operations',
-            status: 'Confirmed',
-        },
-    ]);
+    // const [shifts, /*setShifts*/] = useState([
+    //     {
+    //         id: 1,
+    //         employeeName: 'John Doe',
+    //         date: '2026-11-30',
+    //         day: 'Mon',
+    //         startTime: '08:00 AM',
+    //         endTime: '04:00 PM',
+    //         hours: 8,
+    //         location: 'Main Floor',
+    //         status: 'Confirmed',
+    //     },
+    //     {
+    //         id: 2,
+    //         employeeName: 'Bob Smith',
+    //         date: '2026-12-02',
+    //         day: 'Wed',
+    //         startTime: '08:00 AM',
+    //         endTime: '04:00 PM',
+    //         hours: 8,
+    //         location: 'Main Floor',
+    //         status: 'Confirmed',
+    //     },
+    //     {
+    //         id: 3,
+    //         employeeName: 'John Doe',
+    //         date: '2026-12-02',
+    //         day: 'Wed',
+    //         startTime: '08:00 AM',
+    //         endTime: '04:00 PM',
+    //         hours: 8,
+    //         location: 'Main Floor',
+    //         status: 'Confirmed',
+    //     },
+    //     {
+    //         id: 4,
+    //         employeeName: 'John Smith',
+    //         date: '2026-12-04',
+    //         day: 'Fri',
+    //         startTime: '07:00 AM',
+    //         endTime: '05:00 PM',
+    //         hours: 10,
+    //         location: 'Operations',
+    //         status: 'Confirmed',
+    //     },
+    //     {
+    //         id: 5,
+    //         employeeName: 'Jane Doe',
+    //         date: '2026-12-07',
+    //         day: 'Mon',
+    //         startTime: '08:00 AM',
+    //         endTime: '04:00 PM',
+    //         hours: 8,
+    //         location: 'Main Floor',
+    //          status: 'Confirmed',
+    //     },
+    //     {
+    //         id: 6,
+    //         employeeName: 'Billy Cole',
+    //         date: '2026-12-09',
+    //         day: 'Wed',
+    //         startTime: '09:00 AM',
+    //         endTime: '05:00 PM',
+    //         hours: 8,
+    //         location: 'Front Desk',
+    //         status: 'Confirmed',
+    //     },
+    //     {
+    //         id: 7,
+    //         employeeName: 'Jill Neymian',
+    //         date: '2026-12-11',
+    //         day: 'Fri',
+    //         startTime: '07:00 AM',
+    //         endTime: '05:00 PM',
+    //         hours: 10,
+    //         location: 'Operations',
+    //         status: 'Confirmed',
+    //     },
+    // ]);
+
+    // useEffect(() => {
+    //     const fetchSchedule = async () => {
+    //        try {
+    //             const employeeId = UserID.employeeId;
+    //             if (!employeeId) return;
+    //             const response = await axios.get(`${baseUrl}/Schedule/${employeeId}`);
+    //             setShifts(response.data);
+                
+    //        } catch (error) {
+    //            console.error('Failed to load schedule:', error);
+    //        }
+    //     };
+
+    //     fetchSchedule();
+    // }, [UserID, filterMode, shifts]);
 
     useEffect(() => {
-        // const fetchSchedule = async () => {
-           // try {
-                // const employeeId = UserID?.id;
-                // if (!employeeId) return;
-                // const response = await axios.get(`${baseUrl}/Schedule/${employeeId}`);
-                // setShifts(respnse.data);
-           // } catch (error) {
-           //     console.error('Failed to load schedule:', error);
-           // }
-        //};
-    }, [UserID, filterMode]);
+        const fetchSchedule = async () => {
+           try {
+                const employeeId = UserID.employeeId;
+                if (!employeeId) return;
+                const response = await axios.get(`${baseUrl}/Schedule/${employeeId}`);
+
+                console.log(response.data)
+
+                setShifts(response.data);
+                
+           } catch (error) {
+               console.error('Failed to load schedule:', error);
+           }
+        };
+
+        fetchSchedule();
+    }, [UserID, setShifts]);
 
     const filteredShifts = useMemo(() => {
         const now = new Date();
         const weekOffset = filterMode === 'next-week' ? 1 : 0;
         const { start, end } = getWeekBounds(now, weekOffset);
+
+        console.log(shifts.Schedule);
 
         return shifts.filter((shift) => {
             const d = new Date(`${shift.date}T00:00:00`);
@@ -131,8 +159,7 @@ export default function Schedule({ UserID }) {
         [filteredShifts]
     );
 
-    
-
+    console.log(shifts);
     return (
         <div className="schedule-card">
             <div className="schedule-header">

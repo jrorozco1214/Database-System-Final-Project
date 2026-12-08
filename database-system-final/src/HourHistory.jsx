@@ -1,5 +1,6 @@
-// import axios from 'axios';
-// const baseUrl = 'http://127.0.0.1:5000';
+import axios from 'axios';
+const baseUrl = 'http://127.0.0.1:5000';
+
 import { useState, useEffect } from 'react';
 import './HourHistory.css';
 
@@ -24,33 +25,33 @@ export default function HourHistory({ UserID }) {
     // 3. LOAD EMPLOYEE HOUR HISTORY FROM FLASK BACKEND
     useEffect(() => {
         const fetchHourHistory = async () => {
-            // try {
-            //     // const employeeId = UserID?.id;
-            //     // if (!employeeId) return;
-            //     // const response = await axios.get(`${baseUrl}/Timesheet/Employee/${employeeId}`);
-            //     // setHourLogs(response.data);
-            //     const employeeId = UserID?.id;
-            //     if (!employeeId) return;
+            try {
+                // const employeeId = UserID?.id;
+                // if (!employeeId) return;
+                // const response = await axios.get(`${baseUrl}/Timesheet/Employee/${employeeId}`);
+                // setHourLogs(response.data);
+                const employeeId = UserID.employeeId;
+                if (!employeeId) return;
 
-            //     const response = await axios.get(`${baseUrl}/TimeRecord/${employeeId}`);
+                const response = await axios.get(`${baseUrl}/TimeRecord/${employeeId}`);
 
-            //     // clockIn/clockOut are Unix seconds (Float column), so convert for display
-            //     const rows = response.data["Employee Time"].map((r) => {
-            //         const inTime = new Date(r.clockIn * 1000);
-            //         const outTime = new Date(r.clockOut * 1000);
-            //         return {
-            //             id: r.recordId,
-            //             date: inTime.toLocaleDateString(),
-            //             clockIn: inTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
-            //             clockOut: outTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
-            //             total: (r.clockOut - r.clockIn) / 3600,   // seconds → hours
-            //             status: r.status ?? 'Pending',
-            //         };
-            //     });
-            //     setHourLogs(rows);
-            // } catch (error) {
-            //     console.error('Failed to load hour history: ', error);
-            // }
+                // clockIn/clockOut are Unix seconds (Float column), so convert for display
+                const rows = response.data["Employee Time"].map((r) => {
+                    const inTime = new Date(r.clockIn * 1000);
+                    const outTime = new Date(r.clockOut * 1000);
+                    return {
+                        id: r.recordId,
+                        date: inTime.toLocaleDateString(),
+                        clockIn: inTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+                        clockOut: outTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+                        total: (r.clockOut - r.clockIn) / 3600,   // seconds → hours
+                        status: r.status ?? 'Pending',
+                    };
+                });
+                setHourLogs(rows);
+            } catch (error) {
+                console.error('Failed to load hour history: ', error);
+            }
         };
 
         fetchHourHistory();

@@ -104,6 +104,16 @@ def format_Schedule(schedule):
         "creatorId": schedule.creatorId #foreign key
     }
 
+def format_Schedule_Of_An_Employee(schedule):
+    return {
+            "scheduleId": schedule.scheduleId,
+            "date": schedule.date,
+            "startTime": schedule.startTime,
+            "endTime": schedule.endTime,
+            "employeeId": schedule.employeeId, #foreign key
+            "creatorId": schedule.creatorId #foreign key
+        }
+
 class Department(db.Model):
 
     __tablename__ = "Department"
