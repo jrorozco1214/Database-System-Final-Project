@@ -1,6 +1,7 @@
 from flask import Blueprint, request
 from datetime import date
 from models import db, timeRecord, format_Time_Record, Employee, Department
+from sqlalchemy.orm import aliased
 
 
 timeRecordAPI = Blueprint('timeRecord', __name__)
@@ -43,15 +44,25 @@ def getAllTimeRecords():
 @timeRecordAPI.route('/TimeRecord/<int:employeeId>', methods = ['GET'])
 def getTimeRecord(employeeId):
 
-    # return every matching row opposed to just one, also previous "timeRecord" variable no longer used as locally in this function
-    records = db.session.scalars(
-        db.select(timeRecord)
-          .filter_by(employeeId = employeeId)
+    # A second "copy" of Employee to look up the approver's name.
+    # TimeRecord has two FKs to Employee (worker and approver), so the approver needs its own alias.
+    Approver = aliased(Employee)
+
+    rows = db.session.execute(
+        db.select(timeRecord, Approver.firstName, Approver.lastName)
+          .outerjoin(Approver, timeRecord.approverId == Approver.employeeId)   # LEFT JOIN: pending shifts have no approver yet
+          .where(timeRecord.employeeId == employeeId)
           .order_by(timeRecord.clockIn.desc())   # newest shift first
     ).all()
 
-    # loop through and return all time records 
-    return {"Employee Time": [format_Time_Record(r) for r in records]}
+    return {"Employee Time": [
+        {
+            **format_Time_Record(r),
+            "approverName": f"{first} {last}" if first else None,
+            "selfApproved": r.approverId is not None and r.approverId == r.employeeId,
+        }
+        for r, first, last in rows
+    ]}
 
 # Pending work hours for every employee in the departments this supervisor runs
 @timeRecordAPI.route('/TimeRecord/pending/<int:supervisorId>', methods = ['GET'])
@@ -62,8 +73,7 @@ def getPendingTimeRecords(supervisorId):
           .join(Employee, timeRecord.employeeId == Employee.employeeId)   # explicit: TimeRecord has 2 FKs to Employee
           .join(Department, Employee.departmentId == Department.departmentId)
           .where(Department.supervisorId == supervisorId,
-                 timeRecord.status == "Pending",
-                 timeRecord.employeeId != supervisorId)                  # no self-approval
+                 timeRecord.status == "Pending")
           .order_by(timeRecord.clockIn)
     ).all()
 
