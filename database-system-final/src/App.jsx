@@ -167,7 +167,8 @@ export default function App() {
     'pay-graph',
     'schedule',
     'supervisor-hour-approval',
-    'supervisor-view-employees'
+    'supervisor-view-employees',
+    'supervisor-schedule'
   ].includes(currentView);
   //const isDashboardView = ['dashboard', 'hour-history', 'request-pto', 'supervisor-schedule'].includes(currentView);
 
