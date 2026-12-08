@@ -1,6 +1,7 @@
 from flask import Blueprint, request
 from models import db, Schedule, format_Schedule, Employee, Department
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy import or_
 
 scheduleAPI = Blueprint('schedule', __name__)
 
@@ -127,3 +128,33 @@ def deleteSchedule(scheduleId):
     db.session.commit()
 
     return {"deleted": scheduleId}
+
+# Shifts for everyone in the viewer's department: the one they work in,
+# plus any they supervise (a supervisor may not belong to a department themselves)
+# schema allows this since a Employee.departmentId has no NOT NULL and partial
+# participation on the Employee side
+@scheduleAPI.route('/Schedule/department/<int:employeeId>', methods = ['GET'])
+def getDepartmentSchedule(employeeId):
+
+    viewer = db.get_or_404(Employee, employeeId)
+
+    # Subquery: departments this person supervises
+    supervisedDepartments = db.select(Department.departmentId).where(Department.supervisorId == employeeId)
+
+    # must be checked since supervisor can potentially not belong to a department
+    # avoids sending all employees without a department
+    conditions = [Employee.departmentId.in_(supervisedDepartments)]
+    if viewer.departmentId is not None:
+        conditions.append(Employee.departmentId == viewer.departmentId)
+
+    rows = db.session.execute(
+        db.select(Schedule, Employee.firstName, Employee.lastName)
+          .join(Employee, Schedule.employeeId == Employee.employeeId)
+          .where(or_(*conditions))
+          .order_by(Schedule.date, Schedule.startTime)
+    ).all()
+
+    return {"Schedule": [
+        {**format_Schedule(s), "firstName": first, "lastName": last}
+        for s, first, last in rows
+    ]}
