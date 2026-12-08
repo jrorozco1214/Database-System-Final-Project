@@ -150,6 +150,9 @@ def updateHourlyRate(employeeId):
 
     data = request.get_json(silent = True) or {}
     supervisorId = data.get("supervisorId")
+    
+    if supervisorId is None:
+        return {"error": "supervisorId is required"}, 400
 
     try:
         newRate = float(data.get("hourlyRate"))
@@ -169,7 +172,7 @@ def updateHourlyRate(employeeId):
           .where(Department.departmentId == employee.departmentId,
                  Department.supervisorId == supervisorId)
     )
-    
+
     if supervisesEmployee is None:
         return {"error": "You can only change rates for employees in your department"}, 403
 
