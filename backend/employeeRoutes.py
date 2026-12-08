@@ -1,5 +1,5 @@
 from flask import Blueprint, request
-from models import db, Employee, format_Employee
+from models import db, Employee, format_Employee, Department
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -121,3 +121,59 @@ def login():
         return {"error": "Invalid username or password"}, 401
 
     return {"employee": format_Employee(employee)}, 200
+
+# Employees in every department this supervisor runs (no passwords in the response)
+@employeeAPI.route('/Employee/supervisor/<int:supervisorId>', methods = ['GET'])
+def getSupervisedEmployees(supervisorId):
+
+    employees = db.session.scalars(
+        db.select(Employee)
+          .join(Department, Employee.departmentId == Department.departmentId)
+          .where(Department.supervisorId == supervisorId)
+          .order_by(Employee.lastName, Employee.firstName)
+    ).all()
+
+    return {"Employees": [
+        {
+            "employeeId": e.employeeId,
+            "firstName": e.firstName,
+            "lastName": e.lastName,
+            "hourlyRate": e.hourlyRate,
+            "departmentId": e.departmentId,
+        }
+        for e in employees
+    ]}
+
+# Supervisor changes one employee's hourly rate
+@employeeAPI.route('/Employee/<int:employeeId>/hourlyRate', methods = ['PATCH'])
+def updateHourlyRate(employeeId):
+
+    data = request.get_json(silent = True) or {}
+    supervisorId = data.get("supervisorId")
+
+    try:
+        newRate = float(data.get("hourlyRate"))
+    except (TypeError, ValueError):
+        return {"error": "hourlyRate must be a number"}, 400
+    if newRate < 0:
+        return {"error": "hourlyRate cannot be negative"}, 400
+
+    if employeeId == supervisorId:
+        return {"error": "You cannot change your own rate"}, 403
+
+    employee = db.get_or_404(Employee, employeeId)
+
+    # Only the supervisor of this employee's department may change the rate
+    supervisesEmployee = db.session.scalar(
+        db.select(Department.departmentId)
+          .where(Department.departmentId == employee.departmentId,
+                 Department.supervisorId == supervisorId)
+    )
+    
+    if supervisesEmployee is None:
+        return {"error": "You can only change rates for employees in your department"}, 403
+
+    employee.hourlyRate = newRate
+    db.session.commit()
+
+    return {"employeeId": employee.employeeId, "hourlyRate": employee.hourlyRate}
