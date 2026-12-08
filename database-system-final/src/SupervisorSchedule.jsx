@@ -2,42 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import './SupervisorSchedule.css';
 const baseUrl = 'http://127.0.0.1:5000';
-
-// Helper to get start (Sunday 00:00:00) and end (Saturday 23:59:59) of a week offset from a reference date
-function getWeekBounds(refDate, weekOffset = 0) {
-    const base = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
-    const dayOfWeek = base.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
-
-    const start = new Date(base);
-    start.setDate(base.getDate() - dayOfWeek + weekOffset * 7);
-    start.setHours(0, 0, 0, 0);
-
-    const end = new Date(start);
-    end.setDate(start.getDate() + 6);
-    end.setHours(23, 59, 59, 999);
-
-    return { start, end };
-}
-
-// "08:00" -> "8:00 AM"
-function toDisplayTime(hhmm) {
-    const [h, m] = hhmm.split(':').map(Number);
-    const d = new Date();
-    d.setHours(h, m, 0, 0);
-    return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-}
-
-// "08:00", "16:00" -> 8
-function shiftHours(start, end) {
-    const [sh, sm] = start.split(':').map(Number);
-    const [eh, em] = end.split(':').map(Number);
-    return ((eh * 60 + em) - (sh * 60 + sm)) / 60;
-}
-
-// "2026-12-09" -> "Wed" (T00:00:00 makes it local midnight, not UTC)
-function dayName(dateStr) {
-    return new Date(`${dateStr}T00:00:00`).toLocaleDateString([], { weekday: 'short' });
-}
+import { getWeekBounds, toDisplayTime, shiftHours, dayName } from './scheduleUtils';
 
 const emptyForm = { scheduleId: null, employeeId: '', date: '', startTime: '', endTime: '' };
 

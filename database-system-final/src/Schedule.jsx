@@ -1,119 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
+import axios from 'axios';
 import './Schedule.css';
-
-// Helper to get start (Sunday 00:00:00) and end (Saturday 23:59:59) of a week offset from a reference date
-function getWeekBounds(refDate, weekOffset = 0) {
-    const base = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
-    const dayOfWeek = base.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
-
-    const start = new Date(base);
-    start.setDate(base.getDate() - dayOfWeek + weekOffset * 7);
-    start.setHours(0, 0, 0, 0);
-
-    const end = new Date(start);
-    end.setDate(start.getDate() + 6);
-    end.setHours(23, 59, 59, 999);
-
-    return { start, end };
-}
+import { getWeekBounds, toDisplayTime, shiftHours, dayName } from './scheduleUtils';
+const baseUrl = 'http://127.0.0.1:5000';
 
 export default function Schedule({ UserID }) {
-    const [filterMode, setFilterMode] = useState('this-week'); // 'all' | 'this-week' | 'next-week'
+    const [filterMode, setFilterMode] = useState('this-week'); // 'this-week' | 'next-week'
+    const [shifts, setShifts] = useState([]);
 
-    // Mock shift schedule rows for frontend testing
-    // TODO: Replace or load from Flask endpoint for UserID?.id once schedule API is merged
-    const [shifts, /*setShifts*/] = useState([
-        {
-            id: 1,
-            employeeName: 'John Doe',
-            date: '2026-11-30',
-            day: 'Mon',
-            startTime: '08:00 AM',
-            endTime: '04:00 PM',
-            hours: 8,
-            location: 'Main Floor',
-            status: 'Confirmed',
-        },
-        {
-            id: 2,
-            employeeName: 'Bob Smith',
-            date: '2026-12-02',
-            day: 'Wed',
-            startTime: '08:00 AM',
-            endTime: '04:00 PM',
-            hours: 8,
-            location: 'Main Floor',
-            status: 'Confirmed',
-        },
-        {
-            id: 3,
-            employeeName: 'John Doe',
-            date: '2026-12-02',
-            day: 'Wed',
-            startTime: '08:00 AM',
-            endTime: '04:00 PM',
-            hours: 8,
-            location: 'Main Floor',
-            status: 'Confirmed',
-        },
-        {
-            id: 4,
-            employeeName: 'John Smith',
-            date: '2026-12-04',
-            day: 'Fri',
-            startTime: '07:00 AM',
-            endTime: '05:00 PM',
-            hours: 10,
-            location: 'Operations',
-            status: 'Confirmed',
-        },
-        {
-            id: 5,
-            employeeName: 'Jane Doe',
-            date: '2026-12-07',
-            day: 'Mon',
-            startTime: '08:00 AM',
-            endTime: '04:00 PM',
-            hours: 8,
-            location: 'Main Floor',
-             status: 'Confirmed',
-        },
-        {
-            id: 6,
-            employeeName: 'Billy Cole',
-            date: '2026-12-09',
-            day: 'Wed',
-            startTime: '09:00 AM',
-            endTime: '05:00 PM',
-            hours: 8,
-            location: 'Front Desk',
-            status: 'Confirmed',
-        },
-        {
-            id: 7,
-            employeeName: 'Jill Neymian',
-            date: '2026-12-11',
-            day: 'Fri',
-            startTime: '07:00 AM',
-            endTime: '05:00 PM',
-            hours: 10,
-            location: 'Operations',
-            status: 'Confirmed',
-        },
-    ]);
-
+    // Load shifts for everyone in this user's department
     useEffect(() => {
-        // const fetchSchedule = async () => {
-           // try {
-                // const employeeId = UserID?.id;
-                // if (!employeeId) return;
-                // const response = await axios.get(`${baseUrl}/Schedule/${employeeId}`);
-                // setShifts(respnse.data);
-           // } catch (error) {
-           //     console.error('Failed to load schedule:', error);
-           // }
-        //};
-    }, [UserID, filterMode]);
+        const employeeId = UserID?.employeeId;
+        if (!employeeId) return;
+        axios.get(`${baseUrl}/Schedule/department/${employeeId}`)
+            .then((res) => setShifts(res.data.Schedule))
+            .catch((error) => console.error('Failed to load schedule:', error));
+    }, [UserID]);
 
     const filteredShifts = useMemo(() => {
         const now = new Date();
@@ -127,7 +29,7 @@ export default function Schedule({ UserID }) {
     }, [shifts, filterMode]);
 
     const totalScheduledHours = useMemo(
-        () => filteredShifts.reduce((sum, shift) => sum + (Number(shift.hours) || 0), 0),
+        () => filteredShifts.reduce((sum, shift) => sum + shiftHours(shift.startTime, shift.endTime), 0),
         [filteredShifts]
     );
 
@@ -167,7 +69,7 @@ export default function Schedule({ UserID }) {
                     Viewing as:{' '}
                     <strong>
                         {UserID?.firstName
-                            ? `${UserID.firstName} ${UserID.LastName || ''}`.trim()
+                            ? `${UserID.firstName} ${UserID.lastName || ''}`.trim()
                             : 'Current User'}
                     </strong>
                 </span>
@@ -195,14 +97,12 @@ export default function Schedule({ UserID }) {
                         </thead>
                         <tbody>
                             {filteredShifts.map((shift) => (
-                                <tr key={shift.id}>
-                                    <td>{shift.employeeName}</td>
+                                <tr key={shift.scheduleId}>
+                                    <td>{shift.firstName} {shift.lastName}</td>
                                     <td>{shift.date}</td>
-                                    <td>{shift.day}</td>
-                                    <td>
-                                        {shift.startTime} - {shift.endTime}
-                                    </td>
-                                    <td>{shift.hours}</td>
+                                    <td>{dayName(shift.date)}</td>
+                                    <td>{toDisplayTime(shift.startTime)} - {toDisplayTime(shift.endTime)}</td>
+                                    <td>{shiftHours(shift.startTime, shift.endTime)}</td>
                                 </tr>
                             ))}
                         </tbody>
