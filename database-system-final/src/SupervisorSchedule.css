@@ -4,10 +4,15 @@
 }
 
 .edit-button {
-    width: 50px;
-    height: 30px;
+    justify-self: start;         /* don't stretch across the grid */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    height: 32px;
+    padding: 0 12px;
     font-size: large;
-    padding-top: 2px;
+    cursor: pointer;
 }
 
 .schedule-card {
@@ -40,7 +45,7 @@
   margin-bottom: 1.25rem;
 }
 
-.schedule-filter-btn {
+.schedule-filter-button {
   padding: 0.5rem 0.9rem;
   background: transparent;
   color: #ffffff;
@@ -51,12 +56,12 @@
   font-size: 0.85rem;
 }
 
-.schedule-filter-btn:hover {
+.schedule-filter-button:hover {
   border-color: #ffffff;
   background: #242424;
 }
 
-.schedule-filter-btn.active {
+.schedule-filter-button.active {
   background: #ffffff;
   color: #121212;
   border-color: #ffffff;
@@ -111,4 +116,35 @@
   color: #888;
   padding: 2rem 1rem;
   margin: 0;
+}
+
+.schedule-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.schedule-form h3 {
+  width: 100%;
+  text-align: center;
+  margin: 0 0 0.5rem;
+}
+
+.schedule-form select,
+.schedule-form input,
+.schedule-form button {
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 0.5rem;
+  font-family: monospace;
+  font-size: 0.9rem;
+  border: 1px solid #555;
+  border-radius: 3px;
+}
+
+.schedule-form button {
+  cursor: pointer;
 }

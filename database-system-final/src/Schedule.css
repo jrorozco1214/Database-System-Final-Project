@@ -55,7 +55,7 @@
   margin-bottom: 1.25rem;
 }
 
-.schedule-filter-btn {
+.schedule-filter-button {
   padding: 0.5rem 0.9rem;
   background: transparent;
   color: #ffffff;
@@ -66,12 +66,12 @@
   font-size: 0.85rem;
 }
 
-.schedule-filter-btn:hover {
+.schedule-filter-button:hover {
   border-color: #ffffff;
   background: #242424;
 }
 
-.schedule-filter-btn.active {
+.schedule-filter-button.active {
   background: #ffffff;
   color: #121212;
   border-color: #ffffff;

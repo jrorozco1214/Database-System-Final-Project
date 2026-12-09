@@ -55,8 +55,7 @@ def getPendingTimeOff(supervisorId):
           .join(Employee, requestTimeOff.employeeId == Employee.employeeId)   # explicit: 2 FKs to Employee
           .join(Department, Employee.departmentId == Department.departmentId)
           .where(Department.supervisorId == supervisorId,
-                 requestTimeOff.status == "Pending",
-                 requestTimeOff.employeeId != supervisorId)                  # no self-approval
+                 requestTimeOff.status == "Pending")
           .order_by(requestTimeOff.startDate)
     ).all()
 

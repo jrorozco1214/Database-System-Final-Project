@@ -1,5 +1,5 @@
-// import axios from 'axios';
-// const baseUrl = 'http://127.0.0.1:5000';
+import axios from 'axios';
+const baseUrl = 'http://127.0.0.1:5000';
 import { useState, useEffect } from 'react';
 import './HourHistory.css';
 
@@ -24,33 +24,35 @@ export default function HourHistory({ UserID }) {
     // 3. LOAD EMPLOYEE HOUR HISTORY FROM FLASK BACKEND
     useEffect(() => {
         const fetchHourHistory = async () => {
-            // try {
-            //     // const employeeId = UserID?.id;
-            //     // if (!employeeId) return;
-            //     // const response = await axios.get(`${baseUrl}/Timesheet/Employee/${employeeId}`);
-            //     // setHourLogs(response.data);
-            //     const employeeId = UserID?.id;
-            //     if (!employeeId) return;
+            try {
+                // first version below
+                // const employeeId = UserID?.id;
+                // if (!employeeId) return;
+                // const response = await axios.get(`${baseUrl}/Timesheet/Employee/${employeeId}`);
+                // setHourLogs(response.data);
 
-            //     const response = await axios.get(`${baseUrl}/TimeRecord/${employeeId}`);
+                const employeeId = UserID?.employeeId;
+                if (!employeeId) return;
 
-            //     // clockIn/clockOut are Unix seconds (Float column), so convert for display
-            //     const rows = response.data["Employee Time"].map((r) => {
-            //         const inTime = new Date(r.clockIn * 1000);
-            //         const outTime = new Date(r.clockOut * 1000);
-            //         return {
-            //             id: r.recordId,
-            //             date: inTime.toLocaleDateString(),
-            //             clockIn: inTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
-            //             clockOut: outTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
-            //             total: (r.clockOut - r.clockIn) / 3600,   // seconds → hours
-            //             status: r.status ?? 'Pending',
-            //         };
-            //     });
-            //     setHourLogs(rows);
-            // } catch (error) {
-            //     console.error('Failed to load hour history: ', error);
-            // }
+                const response = await axios.get(`${baseUrl}/TimeRecord/${employeeId}`);
+
+                // clockIn/clockOut are Unix seconds (Float column), so convert for display
+                const rows = response.data["Employee Time"].map((r) => {
+                    const inTime = new Date(r.clockIn * 1000);
+                    const outTime = new Date(r.clockOut * 1000);
+                    return {
+                        id: r.recordId,
+                        date: inTime.toLocaleDateString(),
+                        clockIn: inTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+                        clockOut: outTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+                        total: (r.clockOut - r.clockIn) / 3600,   // seconds → hours
+                        status: r.status ?? 'Pending',
+                        approvedBy: r.approverName ? `${r.approverName}${r.selfApproved ? ' (self)' : ''}` : '—',                    };
+                });
+                setHourLogs(rows);
+            } catch (error) {
+                console.error('Failed to load hour history: ', error);
+            }
         };
 
         fetchHourHistory();
@@ -101,12 +103,13 @@ export default function HourHistory({ UserID }) {
                             <th>Clock Out</th>
                             <th>Total</th>
                             <th>Status</th>
+                            <th>Approved By</th>
                         </tr>
                     </thead>
                     <tbody>
                         {filteredLogs.length === 0 ? (
                             <tr>
-                                <td colSpan={5} className="empty-row">
+                                <td colSpan={6} className="empty-row">
                                     No hour entries found for "{statusFilter}".
                                 </td>
                             </tr>
@@ -122,6 +125,9 @@ export default function HourHistory({ UserID }) {
                                             {entry.status}
                                         </span>
                                     </td>
+
+                                    <td>{entry.approvedBy}</td> 
+
                                 </tr>
                             ))
                         )}
