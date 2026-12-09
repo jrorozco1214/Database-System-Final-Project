@@ -22,7 +22,7 @@ function getWeekBounds(refDate, weekOffset = 0) {
 
 export default function Schedule({ UserID }) {
     const [filterMode, setFilterMode] = useState('this-week'); // 'all' | 'this-week' | 'next-week'
-    const [shifts, setShifts] = useState([]);
+    const [shifts, setShifts] = useState({Schedule: []});
 
     // Mock shift schedule rows for frontend testing
     // TODO: Replace or load from Flask endpoint for UserID?.id once schedule API is merged
@@ -142,24 +142,34 @@ export default function Schedule({ UserID }) {
     }, [UserID, setShifts]);
 
     const filteredShifts = useMemo(() => {
+        
         const now = new Date();
         const weekOffset = filterMode === 'next-week' ? 1 : 0;
         const { start, end } = getWeekBounds(now, weekOffset);
 
         console.log(shifts.Schedule);
 
-        return shifts.filter((shift) => {
-            const d = new Date(`${shift.date}T00:00:00`);
+        return shifts.Schedule.filter((shift) => {
+            const d = new Date(shift.date);
             return !Number.isNaN(d.getTime()) && d >= start && d <= end;
-        })
+        });
+        // return shifts.Schedule.filter((shift) => {
+        //     console.log("Original date:", shift.date);
+        //     console.log("Parsed date:", new Date(shift.date));
+        //     console.log("Start:", start);
+        //     console.log("End:", end);
+
+        //     return true;
+        // });
     }, [shifts, filterMode]);
 
-    const totalScheduledHours = useMemo(
-        () => filteredShifts.reduce((sum, shift) => sum + (Number(shift.hours) || 0), 0),
-        [filteredShifts]
-    );
+    console.log(filteredShifts.Schedule);
 
-    console.log(shifts);
+    // const totalScheduledHours = useMemo(
+    //     () => filteredShifts.reduce((sum, shift) => sum + (Number(shift.hours) || 0), 0),
+    //     [filteredShifts]
+    // );
+
     return (
         <div className="schedule-card">
             <div className="schedule-header">
@@ -202,7 +212,7 @@ export default function Schedule({ UserID }) {
                     Scheduled Shifts: <strong>{filteredShifts.length}</strong>
                 </span>
                 <span>
-                    Total Hours: <strong>{totalScheduledHours} hrs</strong>
+                    {/* Total Hours: <strong>{totalScheduledHours} hrs</strong> */}
                 </span>
             </div>
 
@@ -221,7 +231,7 @@ export default function Schedule({ UserID }) {
                             </tr>
                         </thead>
                         <tbody>
-                            {filteredShifts.map((shift) => (
+                            {/* {filteredShifts.map((shift) => (
                                 <tr key={shift.id}>
                                     <td>{shift.employeeName}</td>
                                     <td>{shift.date}</td>
@@ -231,7 +241,7 @@ export default function Schedule({ UserID }) {
                                     </td>
                                     <td>{shift.hours}</td>
                                 </tr>
-                            ))}
+                            ))} */}
                         </tbody>
                     </table>
                 </div>
