@@ -1,48 +1,52 @@
 import { useEffect, useMemo, useState } from 'react';
+import axios from 'axios';
 import './PayGraph.css';
+const baseUrl = 'http://127.0.0.1:5000'
+
+// Local "YYYY-MM-DD". toISOString() converts to UTC first, which can shift the date
+// (after 6 PM Central it's already "tomorrow" in UTC).
+function localDateKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
 
 export default function PayGraph({ UserID }) {
-    //Default to current month range
+    // Default to current month range
     const today = new Date();
-    const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1)
-        .toISOString()
-        .slice(0, 10);
-    const todayStr = today.toISOString().slice(0, 10);
+    const firstOfMonth = localDateKey(new Date(today.getFullYear(), today.getMonth(), 1));
+    const todayStr = localDateKey(today);
 
     const [startDate, setStartDate] = useState(firstOfMonth);
     const [endDate, setEndDate] = useState(todayStr);
-    const [hourlyRate, setHourlyRate] = useState(22); // Fallback mock rate if backend isn't wired yet
+    const [currentRate, setCurrentRate] = useState(null);   // display only, not used for pay
+    const [payRecords, setPayRecords] = useState([]);       // [{ date: 'YYYY-MM-DD', pay: number }]
 
-    // Mock daily/shift pay records for frontend testing
-    // TODO: Replace or load from flask endpoint for UserID?.id
-    const [payRecords, /*setPayRecords*/] = useState([
-        {date: '2026-11-02', pay: 176},
-        { date: '2026-11-05', pay: 198 },
-        { date: '2026-11-12', pay: 176 },
-        { date: '2026-11-19', pay: 187 },
-        { date: '2026-11-26', pay: 176 },
-        { date: '2026-10-10', pay: 1420 },
-        { date: '2026-09-10', pay: 1510 },
-        { date: '2025-06-15', pay: 16800 },
-        { date: '2024-06-15', pay: 15400 },
-    ]);
-
+    // Load approved shifts + approved PTO once; the date range is filtered below in the browser
     useEffect(() => {
-        const fetchPayHistory = async () => {
-            try {
-            // const employeeId = UserID?.id;
-            // if (!employeeId) return;
-            // const response = await axios.get(`${baseUrl}/Pay/${employee}`, {
-            //      params: {startDate, endDate}
-            // });
-            // setPayRecords(response.data);
-            } catch (error) {
-                console.error('Failed to load pay history:', error);
-            }
-        };
-       
-        fetchPayHistory();
-    }, [UserID, startDate, endDate]);
+        const employeeId = UserID?.employeeId;
+        if (!employeeId) return;
+
+        axios.get(`${baseUrl}/Pay/${employeeId}`)
+            .then((res) => {
+                const { currentRate, shifts, pto } = res.data;
+
+                // Each record is paid at its own sessionRate (the rate locked in when it was created)
+                const shiftPay = shifts.map((s) => ({
+                    date: localDateKey(new Date(s.clockIn * 1000)),   // Unix seconds → local date
+                    pay: ((s.clockOut - s.clockIn) / 3600) * (s.sessionRate ?? 0),
+                }));
+                const ptoPay = pto.map((p) => ({
+                    date: p.startDate,
+                    pay: (p.hoursRequested ?? 0) * (p.sessionRate ?? 0),
+                }));
+
+                setCurrentRate(currentRate);
+                setPayRecords([...shiftPay, ...ptoPay]);
+            })
+            .catch((error) => console.error('Failed to load pay history:', error));
+    }, [UserID]);
 
     //Decide whether to group by 'day', 'month', or 'year' based on range length
     const { bucketMode, buckets, totalPay } = useMemo(() => {
@@ -75,7 +79,7 @@ export default function PayGraph({ UserID }) {
             let label;
 
             if (mode === 'day') {
-                key = cursor.toISOString().slice(0, 10);
+                key = localDateKey(cursor);
                 label = cursor.toLocaleDateString([], {month: 'short', day: 'numeric' });
                 cursor.setDate(cursor.getDate() + 1);
             } else if (mode === 'month') {
@@ -109,8 +113,9 @@ export default function PayGraph({ UserID }) {
             }
 
             let key;
+
             if (mode === 'day') {
-                key = recDate.toISOString().slice(0, 10);
+                key = localDateKey(recDate);
             } else if (mode === 'month') {
                 const y = recDate.getFullYear();
                 const m = String(recDate.getMonth() + 1).padStart(2, '0');
@@ -119,8 +124,7 @@ export default function PayGraph({ UserID }) {
                 key = `${recDate.getFullYear()}`;
             }
 
-            const amount = 
-                rec.pay ?? (rec.hours != null ? Number(rec.hours) * Number(hourlyRate || 0) : 0);
+            const amount = rec.pay;
             
             if (bucketMap.has(key)) {
                 bucketMap.get(key).amount += Number(amount) || 0;
@@ -131,25 +135,20 @@ export default function PayGraph({ UserID }) {
         const sum = list.reduce((acc, item) => acc + item.amount, 0);
 
         return {bucketMode: mode, buckets: list, totalPay: sum};
-    }, [startDate, endDate, payRecords, hourlyRate]);
+    }, [startDate, endDate, payRecords]);
 
     const applyPreset = (preset) => {
         const now = new Date();
-        const end = now.toISOString().slice(0, 10);
+        const end = localDateKey(now);
 
         if (preset === 'month') {
-            const s = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-            setStartDate(s);
-            setEndDate(end);
+            setStartDate(localDateKey(new Date(now.getFullYear(), now.getMonth(), 1)));
         } else if (preset === 'year') {
-            const s = new Date(now.getFullYear(), 0, 1).toISOString().slice(0, 10);
-            setStartDate(s);
-            setEndDate(end);
+            setStartDate(localDateKey(new Date(now.getFullYear(), 0, 1)));
         } else if (preset === '5years') {
-            const s = new Date(now.getFullYear() - 4, 0, 1).toISOString().slice(0, 10);
-            setStartDate(s);
-            setEndDate(end);
+            setStartDate(localDateKey(new Date(now.getFullYear() - 4, 0, 1)));
         }
+        setEndDate(end);
     };
 
     const maxAmount = Math.max(...buckets.map((b) => b.amount), 1);
@@ -205,18 +204,17 @@ export default function PayGraph({ UserID }) {
                 <div>
                     Total in Range: <strong>${totalPay.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
                 </div>
-                <div className="rate-inline">
-                    <label htmlFor="mock-rate">Rate ($/hr):</label>
-                    <input
-                        id="mock-rate"
-                        type="number"
-                        min="0"
-                        step="0.5"
-                        value={hourlyRate}
-                        onChange={(e) => setHourlyRate(Number(e.target.value))}
-                    />
+                                <div className="rate-inline">
+                    Current rate:{' '}
+                    <strong>
+                        {currentRate != null ? `$${Number(currentRate).toFixed(2)}/hr` : '—'}
+                    </strong>
                 </div>
             </div>
+            
+            {currentRate === 0 && (
+                <p className="rate-warning">No hourly rate set — ask your supervisor.</p>
+            )}
 
             <div className="chart-scroll-box">
                 {buckets.length === 0 ? (
