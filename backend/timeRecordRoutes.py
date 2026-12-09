@@ -11,11 +11,16 @@ timeRecordAPI = Blueprint('timeRecord', __name__)
 def getTimeRecordGen():
 
     timeRecordDescription = request.json
+        
+    # Look up the employee by primary key (unique) to read their current rate
+    employee = db.get_or_404(Employee, timeRecordDescription["employeeId"])
 
     timeRecordObj = timeRecord(clockIn = timeRecordDescription["clockIn"],
                                clockOut = timeRecordDescription["clockOut"],
                                employeeId = timeRecordDescription["employeeId"],
-                               status = "Pending") # every new entry will start pending
+                               status = "Pending", # every new entry will start pending
+                               sessionRate = employee.hourlyRate) # lock in the current rate for each session
+    
     # approverId and scheduleId will stay NULL until a supervisor acts
     
     # employeeId = timeRecordDescription["employeeId"]

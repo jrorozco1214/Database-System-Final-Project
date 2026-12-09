@@ -60,6 +60,7 @@ class timeRecord(db.Model):
     clockOut = db.Column(db.Float, nullable = False)
     status = db.Column(db.String(15))
     dateApproved = db.Column(db.String(15))
+    sessionRate = db.Column(db.Float)   # employee's hourlyRate copied when this record was created; never changes
 
     #foreign keys
     employeeId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
@@ -75,6 +76,7 @@ def format_Time_Record(timeRecord):
         "clockOut": timeRecord.clockOut,
         "status": timeRecord.status,
         "dateApproved": timeRecord.dateApproved,
+        "sessionRate": timeRecord.sessionRate,
         "employeeId": timeRecord.employeeId, #foreign key
         "approvedId": timeRecord.approverId, #foreign key
         "scheduleId": timeRecord.scheduleId #foreign key
@@ -151,6 +153,7 @@ class requestTimeOff(db.Model):
     dateDecided = db.Column(db.String(15))
     status = db.Column(db.String(15))
     hoursRequested = db.Column(db.Float)
+    sessionRate = db.Column(db.Float)   # employee's hourlyRate copied when this request was created; never changes
 
     #foreign keys
     employeeId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
@@ -167,6 +170,7 @@ def format_Request_Time_Off(timeOff):
         "dateDecided": timeOff.dateDecided,
         "status": timeOff.status,
         "hoursRequested": timeOff.hoursRequested,
+        "sessionRate": timeOff.sessionRate,
         "employeeId": timeOff.employeeId, #foreign key
         "approverId": timeOff.approverId #foreign key
     }

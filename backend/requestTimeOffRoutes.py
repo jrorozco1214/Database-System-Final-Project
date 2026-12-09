@@ -16,13 +16,16 @@ def createRequestTimeOff():
     if hours is None or float(hours) <= 0:
         return {"error": "hoursRequested must be greater than 0"}, 400
 
+    employee = db.get_or_404(Employee, requestTimeOffDescription["employeeId"])
+
     requestTimeOffObj = requestTimeOff(startDate = requestTimeOffDescription["startDate"],
                                        endDate = requestTimeOffDescription["endDate"],
                                        dateRequested = date.today().isoformat(),
                                        typeRequested = requestTimeOffDescription["typeRequested"],
                                        employeeId = requestTimeOffDescription["employeeId"],
                                        status = "Pending",
-                                       hoursRequested = float(hours))
+                                       hoursRequested = float(hours),
+                                       sessionRate = employee.hourlyRate)
     
     # approverId / dateDecided stay NULL until a supervisor decides
 
