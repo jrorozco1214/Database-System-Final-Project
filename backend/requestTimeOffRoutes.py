@@ -1,6 +1,7 @@
 from datetime import date
 from flask import Blueprint, request
 from models import db, requestTimeOff, format_Request_Time_Off, Employee, Department
+from sqlalchemy.orm import aliased
 
 requestTimeOffAPI = Blueprint('requestTimeOff', __name__)
 
@@ -86,3 +87,25 @@ def decideTimeOff(requestId):
     db.session.commit()
 
     return format_Request_Time_Off(timeOff)
+
+# One employee's PTO requests (all statuses), with who approved or denied each one
+@requestTimeOffAPI.route('/RequestTimeOff/employee/<int:employeeId>', methods = ['GET'])
+def getEmployeeTimeOff(employeeId):
+
+    Approver = aliased(Employee)   # second copy of Employee for the approver's name
+
+    rows = db.session.execute(
+        db.select(requestTimeOff, Approver.firstName, Approver.lastName)
+          .outerjoin(Approver, requestTimeOff.approverId == Approver.employeeId)   # LEFT JOIN: pending has no approver
+          .where(requestTimeOff.employeeId == employeeId)
+          .order_by(requestTimeOff.startDate.desc())
+    ).all()
+
+    return {"Time Off": [
+        {
+            **format_Request_Time_Off(r),
+            "approverName": f"{first} {last}" if first else None,
+            "selfApproved": r.approverId is not None and r.approverId == r.employeeId,
+        }
+        for r, first, last in rows
+    ]}

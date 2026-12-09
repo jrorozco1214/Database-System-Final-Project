@@ -125,3 +125,30 @@
   color: #fc8181;
   border: 1px solid #fc8181;
 }
+
+.pto-cell {
+  font-style: italic;
+  color: #9ca3af;
+}
+
+.history-table th {
+  white-space: nowrap;      /* headers never wrap */
+  vertical-align: middle;
+  font-size: 0.75rem;       /* slightly smaller so all 7 fit on one line */
+  letter-spacing: 0.04em;
+  padding-left: 0.6rem;
+  padding-right: 0.6rem;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.clock-col {
+  width: 7.5rem;        /* same width for Clock In and Clock Out */
+  text-align: center;
+}
+
+.pto-cell {
+  text-align: center;   /* centered across both clock columns */
+}
