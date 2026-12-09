@@ -1,5 +1,5 @@
 from flask import Blueprint, request
-from models import db, Employee, format_Employee
+from models import db, Employee, format_Employee, fomat_Employee_Id_Name
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -121,3 +121,19 @@ def login():
         return {"error": "Invalid username or password"}, 401
 
     return {"employee": format_Employee(employee)}, 200
+
+#getting all the employee ids and names associated
+@employeeAPI.route('/Employee/id/name', methods = ['GET'])
+def getAllEmployeesIdNames():
+
+    allEmployees = db.session.query(
+        Employee.employeeId,
+        Employee.firstName,
+        Employee.lastName
+    ).order_by(Employee.employeeId)
+    employeeList = []
+    
+    for i in allEmployees: #this loops over and grabs all the employees that are in the database
+        employeeList.append(fomat_Employee_Id_Name(i)) #this is the function that we create earlier in order to format the data
+
+    return {"Employees List of Names and Id's ": employeeList}

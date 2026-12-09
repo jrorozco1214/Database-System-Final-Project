@@ -22,8 +22,13 @@ export default function EnterHours({ UserID }) {
         e.preventDefault();
 
         // models.py stores clockIn/clockOut as Float, so send Unix seconds
+        console.log(clockInTime);
+        console.log(clockOutTime);
+
         const clockIn = new Date(`${clockInDate}T${clockInTime}`).getTime() / 1000;
         const clockOut = new Date(`${clockOutDate}T${clockOutTime}`).getTime() / 1000;
+
+        console.log("The clock in time was: " + clockIn + " \n Clock out time was: " + clockOut)
 
         if (clockOut <= clockIn) {
             alert('Clock out must be after clock in.');

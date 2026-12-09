@@ -50,6 +50,15 @@ def format_Employee(employeeInfo): #this will serialize the information to a jso
         "password": employeeInfo.password,
         "departmentId": employeeInfo.departmentId #foreign key
     }
+
+def fomat_Employee_Id_Name(employeeInfo):
+
+    return {
+
+        "employeeId": employeeInfo.employeeId,
+        "firstName": employeeInfo.firstName,
+        "lastName": employeeInfo.lastName,
+    }
        
 
 class timeRecord(db.Model):
@@ -91,9 +100,11 @@ class Schedule(db.Model):
     #foregin keys
     employeeId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId"))
     creatorId = db.Column(db.Integer, db.ForeignKey("Employee.employeeId")) #I dont think we need this
+    departmentId = db.Column(db.Integer, db.ForeignKey("Department.departmentId"))
 
 #jsonifying function for Schedule
 def format_Schedule(schedule):
+
     return {
 
         "scheduleId": schedule.scheduleId,
@@ -101,18 +112,34 @@ def format_Schedule(schedule):
         "startTime": schedule.startTime,
         "endTime": schedule.endTime,
         "employeeId": schedule.employeeId, #foreign key
-        "creatorId": schedule.creatorId #foreign key
+        "creatorId": schedule.creatorId, #foreign key
+        "departmentId": schedule.departmentId #foregin key
     }
 
 def format_Schedule_Of_An_Employee(schedule):
+
     return {
             "scheduleId": schedule.scheduleId,
             "date": schedule.date,
             "startTime": schedule.startTime,
             "endTime": schedule.endTime,
             "employeeId": schedule.employeeId, #foreign key
-            "creatorId": schedule.creatorId #foreign key
+            "creatorId": schedule.creatorId, #foreign key
+            "departmentId": schedule.departmentId #foreign key
         }
+
+def format_Schedule_Of_A_DepartmentId(schedule):
+
+    return {
+                "scheduleId": schedule.scheduleId,
+                "date": schedule.date,
+                "startTime": schedule.startTime,
+                "endTime": schedule.endTime,
+                "employeeId": schedule.employeeId, #foreign key
+                "creatorId": schedule.creatorId, #foreign key
+                "departmentId": schedule.departmentId #foreign key
+            }
+
 
 class Department(db.Model):
 
@@ -138,6 +165,7 @@ def format_Department_Names(department):
         "departmentName": department.departmentName
     }
 
+#getting all the department names and ids
 def format_Department_Ids_Names(department):
     return {
 
@@ -145,6 +173,7 @@ def format_Department_Ids_Names(department):
         "departmentName": department.departmentName,
     }
 
+#getting a single department id based on name
 def format_Department_Id_Based_On_Name(department):
     return {
         "departmentId": department     

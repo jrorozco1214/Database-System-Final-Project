@@ -1,5 +1,5 @@
 from flask import Blueprint, request
-from models import db, Schedule, format_Schedule, format_Schedule_Of_An_Employee
+from models import db, Schedule, format_Schedule, format_Schedule_Of_An_Employee, format_Schedule_Of_A_DepartmentId
 from sqlalchemy.exc import IntegrityError
 
 scheduleAPI = Blueprint('schedule', __name__)
@@ -29,9 +29,13 @@ def getAllSchedule():
 
     allSchedules = db.session.scalars(db.select(Schedule).order_by(Schedule.scheduleId)).all() 
     scheduleList = []
-        
+    
     for i in allSchedules: #this loops over and grabs all the employees that are in the database
-        scheduleList.append(format_Schedule(i)) #this is the function that we create earlier in order to format the data
+
+        #print(i.employeeId)
+
+        if(i.employeeId != None):
+            scheduleList.append(format_Schedule(i)) #this is the function that we create earlier in order to format the data
     
     return {"Schedule": scheduleList}
 
@@ -47,6 +51,24 @@ def getEmployeeSchedule(employeeId):
 
     for i in employeeSchedule:
         employeeScheduleList.append(format_Schedule_Of_An_Employee(i))
+
+    print(employeeScheduleList)
+
+    return {"Schedule": employeeScheduleList}
+
+#getting the schedule of all the employees based on their departmentId
+@scheduleAPI.route('/Schedule/department/<int:departmentId>', methods = ['GET'])
+def getEmployeeScheduleBasedOnDepartmentId(departmentId):
+
+    print("The department Id is: ", departmentId)
+    employeeSchedule = db.session.scalars(db.select(Schedule).order_by(Schedule.scheduleId).where(Schedule.departmentId == departmentId)).all()
+
+    print(employeeSchedule)
+
+    employeeScheduleList = []
+
+    for i in employeeSchedule:
+        employeeScheduleList.append(format_Schedule_Of_A_DepartmentId(i))
 
     print(employeeScheduleList)
 

@@ -22,7 +22,6 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
 
             const departmentNames =  await axios.get(`http://127.0.0.1:5000/Department/departmentNames`);
 
-            console.log("Inside of create account getting department list");
             console.log(departmentNames);
             setOptions(departmentNames["data"]["Department Names"])
             

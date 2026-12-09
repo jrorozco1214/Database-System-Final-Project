@@ -13,16 +13,19 @@ function getWeekBounds(refDate, weekOffset = 0) {
     start.setDate(base.getDate() - dayOfWeek + weekOffset * 7);
     start.setHours(0, 0, 0, 0);
 
+    console.log(start.toString());
+
     const end = new Date(start);
     end.setDate(start.getDate() + 6);
     end.setHours(23, 59, 59, 999);
 
-    return { start, end };
+    return {start, end};
 }
 
 export default function Schedule({ UserID }) {
     const [filterMode, setFilterMode] = useState('this-week'); // 'all' | 'this-week' | 'next-week'
     const [shifts, setShifts] = useState({Schedule: []});
+    const[employeeIdNames, setEmployeeIdNames] = useState({"Employees List of Names and Id's ": []});
 
     // Mock shift schedule rows for frontend testing
     // TODO: Replace or load from Flask endpoint for UserID?.id once schedule API is merged
@@ -125,13 +128,19 @@ export default function Schedule({ UserID }) {
     useEffect(() => {
         const fetchSchedule = async () => {
            try {
-                const employeeId = UserID.employeeId;
-                if (!employeeId) return;
-                const response = await axios.get(`${baseUrl}/Schedule/${employeeId}`);
+                // const employeeId = UserID.employeeId;
+                //if (!employeeId) return;
+                console.log(UserID);
+                const response = await axios.get(`${baseUrl}/Schedule/department/${UserID.departmentId}`);
+                const employeeIdNamesArray = await axios.get(`${baseUrl}/Employee/id/name`);
 
-                console.log(response.data)
+                console.log(response.data);
+                console.log(employeeIdNamesArray.data);
 
                 setShifts(response.data);
+                setEmployeeIdNames(employeeIdNamesArray.data);
+
+                console.log(employeeIdNamesArray.data);
                 
            } catch (error) {
                console.error('Failed to load schedule:', error);
@@ -139,7 +148,9 @@ export default function Schedule({ UserID }) {
         };
 
         fetchSchedule();
-    }, [UserID, setShifts]);
+    }, [UserID, setShifts, setEmployeeIdNames]);
+
+    //console.log("REACT STATE:", employeeIdNames);
 
     const filteredShifts = useMemo(() => {
         
@@ -147,28 +158,42 @@ export default function Schedule({ UserID }) {
         const weekOffset = filterMode === 'next-week' ? 1 : 0;
         const { start, end } = getWeekBounds(now, weekOffset);
 
-        console.log(shifts.Schedule);
+        console.log("Before the filter");
+
+        console.log(employeeIdNames);
+        console.log(employeeIdNames["Employees List of Names and Id's "].length);
+        //console.log(employeeIdNames["Employees List of Names and Id's "][0]["employeeId"]);
 
         return shifts.Schedule.filter((shift) => {
+
+            // employeeIdNames["Employees List of Names and Id's "]["employeeId"].forEach((x) => {
+
+            //     if(shift.employeeId == x){
+
+            //         shift.name = x;
+            //     }
+            // })
+
+            for(let i = 0; i < employeeIdNames["Employees List of Names and Id's "].length; i++){
+
+                if(shift.employeeId == employeeIdNames["Employees List of Names and Id's "][i]["employeeId"]) {
+
+                    shift.name = employeeIdNames["Employees List of Names and Id's "][i]["firstName"]
+                }
+            }
+
             const d = new Date(shift.date);
-            return !Number.isNaN(d.getTime()) && d >= start && d <= end;
+            shift.day = d.toDateString().substring(0, 3);
+
+            return d >= start && d <= end;
         });
-        // return shifts.Schedule.filter((shift) => {
-        //     console.log("Original date:", shift.date);
-        //     console.log("Parsed date:", new Date(shift.date));
-        //     console.log("Start:", start);
-        //     console.log("End:", end);
+    }, [shifts, filterMode, employeeIdNames]);
 
-        //     return true;
-        // });
-    }, [shifts, filterMode]);
-
-    console.log(filteredShifts.Schedule);
-
-    // const totalScheduledHours = useMemo(
-    //     () => filteredShifts.reduce((sum, shift) => sum + (Number(shift.hours) || 0), 0),
-    //     [filteredShifts]
-    // );
+    //console.log(filteredShifts);
+    const totalScheduledHours = useMemo(
+        () => filteredShifts.reduce((sum, shift) => sum + (Number(shift.hours) || 0), 0),
+        [filteredShifts]
+    );
 
     return (
         <div className="schedule-card">
@@ -212,7 +237,7 @@ export default function Schedule({ UserID }) {
                     Scheduled Shifts: <strong>{filteredShifts.length}</strong>
                 </span>
                 <span>
-                    {/* Total Hours: <strong>{totalScheduledHours} hrs</strong> */}
+                    Total Hours: <strong>{totalScheduledHours} hrs</strong>
                 </span>
             </div>
 
@@ -227,21 +252,21 @@ export default function Schedule({ UserID }) {
                                 <th>Date</th>
                                 <th>Day</th>
                                 <th>Start Time</th>
-                                <th>Hours</th>
+                                {/* <th>Hours</th> */}
                             </tr>
                         </thead>
                         <tbody>
-                            {/* {filteredShifts.map((shift) => (
-                                <tr key={shift.id}>
-                                    <td>{shift.employeeName}</td>
+                            {filteredShifts.map((shift) => (
+                                <tr key={shift.scheduleId}>
+                                    <td>{shift.name}</td>
                                     <td>{shift.date}</td>
                                     <td>{shift.day}</td>
                                     <td>
                                         {shift.startTime} - {shift.endTime}
                                     </td>
-                                    <td>{shift.hours}</td>
+                                    {/* <td>{shift.hours}</td> */}
                                 </tr>
-                            ))} */}
+                            ))}
                         </tbody>
                     </table>
                 </div>

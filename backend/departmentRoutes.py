@@ -27,6 +27,7 @@ def getAllDepartments():
     departmentList = []
         
     for i in allDepartments: #this loops over and grabs all the employees that are in the database
+
         departmentList.append(format_Department(i)) #this is the function that we create earlier in order to format the data
     
     return {"Department": departmentList}
@@ -61,6 +62,7 @@ def getAllDepartmentNamesNIds():
     print(departmentNames)
     return {"Department Ids and Names": departmentNames}
 
+#this will igve you the department id based on the name
 @departmentAPI.route('/Department/<string:departmentName>', methods = ['GET'])
 def getDepartmentId(departmentName):
 
