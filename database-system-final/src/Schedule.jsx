@@ -1,7 +1,7 @@
 import axios from 'axios';
 const baseUrl = 'http://127.0.0.1:5000';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import './Schedule.css';
 
 // Helper to get start (Sunday 00:00:00) and end (Saturday 23:59:59) of a week offset from a reference date
@@ -26,6 +26,8 @@ export default function Schedule({ UserID }) {
     const [filterMode, setFilterMode] = useState('this-week'); // 'all' | 'this-week' | 'next-week'
     const [shifts, setShifts] = useState({Schedule: []});
     const[employeeIdNames, setEmployeeIdNames] = useState({"Employees List of Names and Id's ": []});
+
+    const[scheduleShifts, setScheduleShifts] = useState(0);
 
     // Mock shift schedule rows for frontend testing
     // TODO: Replace or load from Flask endpoint for UserID?.id once schedule API is merged
@@ -109,22 +111,6 @@ export default function Schedule({ UserID }) {
     //     },
     // ]);
 
-    // useEffect(() => {
-    //     const fetchSchedule = async () => {
-    //        try {
-    //             const employeeId = UserID.employeeId;
-    //             if (!employeeId) return;
-    //             const response = await axios.get(`${baseUrl}/Schedule/${employeeId}`);
-    //             setShifts(response.data);
-                
-    //        } catch (error) {
-    //            console.error('Failed to load schedule:', error);
-    //        }
-    //     };
-
-    //     fetchSchedule();
-    // }, [UserID, filterMode, shifts]);
-
     useEffect(() => {
         const fetchSchedule = async () => {
            try {
@@ -164,21 +150,18 @@ export default function Schedule({ UserID }) {
         console.log(employeeIdNames["Employees List of Names and Id's "].length);
         //console.log(employeeIdNames["Employees List of Names and Id's "][0]["employeeId"]);
 
+
+        //inside of this we're checking to see if the shift id and employee id match and matching the names up for the schedule
+        console.log(UserID);
         return shifts.Schedule.filter((shift) => {
 
-            // employeeIdNames["Employees List of Names and Id's "]["employeeId"].forEach((x) => {
-
-            //     if(shift.employeeId == x){
-
-            //         shift.name = x;
-            //     }
-            // })
+            console.log(shift);
 
             for(let i = 0; i < employeeIdNames["Employees List of Names and Id's "].length; i++){
 
                 if(shift.employeeId == employeeIdNames["Employees List of Names and Id's "][i]["employeeId"]) {
 
-                    shift.name = employeeIdNames["Employees List of Names and Id's "][i]["firstName"]
+                    shift.name = employeeIdNames["Employees List of Names and Id's "][i]["firstName"] + " "+ employeeIdNames["Employees List of Names and Id's "][i]["lastName"];
                 }
             }
 
@@ -191,9 +174,29 @@ export default function Schedule({ UserID }) {
 
     //console.log(filteredShifts);
     const totalScheduledHours = useMemo(
+
+        
         () => filteredShifts.reduce((sum, shift) => sum + (Number(shift.hours) || 0), 0),
         [filteredShifts]
     );
+
+
+    //used ai for this part, to increment the shifts needed
+    useEffect(() => {
+
+        let counter = 0;
+
+        filteredShifts.forEach((shift) => {
+            if (shift.employeeId == UserID.employeeId) {
+                counter++;
+            }
+        });
+
+        setScheduleShifts(counter);
+
+    }, [filteredShifts, UserID]);
+
+    console.log(scheduleShifts);
 
     return (
         <div className="schedule-card">
@@ -234,7 +237,7 @@ export default function Schedule({ UserID }) {
                     </strong>
                 </span>
                 <span>
-                    Scheduled Shifts: <strong>{filteredShifts.length}</strong>
+                    Scheduled Shifts: <strong>{scheduleShifts}</strong>
                 </span>
                 <span>
                     Total Hours: <strong>{totalScheduledHours} hrs</strong>
