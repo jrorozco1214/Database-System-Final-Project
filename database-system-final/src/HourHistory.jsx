@@ -90,7 +90,7 @@ export default function HourHistory({ UserID }) {
                 </div>
 
                 <div className="total-badge">
-                    Total Hours: <span>{totalHours.toFixed(1)} hrs</span>
+                    Total Hours: <span>{totalHours.toFixed(2)} hrs</span>
                 </div>
             </div>
 
@@ -119,7 +119,7 @@ export default function HourHistory({ UserID }) {
                                     <td>{entry.date}</td>
                                     <td>{entry.clockIn}</td>
                                     <td>{entry.clockOut}</td>
-                                    <td>{Number(entry.total).toFixed(1)}</td>
+                                    <td>{Number(entry.total).toFixed(2)}</td>
                                     <td>
                                         <span className={`status-pill status-${entry.status.toLowerCase()}`}>
                                             {entry.status}

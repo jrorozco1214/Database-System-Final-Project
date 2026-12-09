@@ -30,7 +30,7 @@ export default function HourApproval({UserID}) {
                 kind: 'hours',
                 Name: `${r.firstName} ${r.lastName}${r.employeeId === supervisorId ? ' (you)' : ''}`,
                 Type: 'Work Hours',
-                Total: ((r.clockOut - r.clockIn) / 3600).toFixed(1),   // Unix seconds → hours
+                Total: ((r.clockOut - r.clockIn) / 3600).toFixed(2),   // Unix seconds → hours
             }));
 
             const pto = ptoRes.data.Pending.map((r) => {
@@ -40,7 +40,7 @@ export default function HourApproval({UserID}) {
                     kind: 'pto',
                     Name: `${r.firstName} ${r.lastName}${r.employeeId === supervisorId ? ' (you)' : ''}`,
                     Type: 'PTO',
-                    Total: r.hoursRequested ?? '-', // if no hours were saved show a dash opposed to just being blank
+                    Total: r.hoursRequested != null ? Number(r.hoursRequested).toFixed(2) : '-', // if no hours were saved show a dash opposed to just being blank
                 };
             });
 
