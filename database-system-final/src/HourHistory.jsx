@@ -47,7 +47,7 @@ export default function HourHistory({ UserID }) {
                         clockOut: outTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
                         total: (r.clockOut - r.clockIn) / 3600,   // seconds → hours
                         status: r.status ?? 'Pending',
-                    };
+                        approvedBy: r.approverName ? `${r.approverName}${r.selfApproved ? ' (self)' : ''}` : '—',                    };
                 });
                 setHourLogs(rows);
             } catch (error) {
@@ -103,12 +103,13 @@ export default function HourHistory({ UserID }) {
                             <th>Clock Out</th>
                             <th>Total</th>
                             <th>Status</th>
+                            <th>Approved By</th>
                         </tr>
                     </thead>
                     <tbody>
                         {filteredLogs.length === 0 ? (
                             <tr>
-                                <td colSpan={5} className="empty-row">
+                                <td colSpan={6} className="empty-row">
                                     No hour entries found for "{statusFilter}".
                                 </td>
                             </tr>
@@ -124,6 +125,9 @@ export default function HourHistory({ UserID }) {
                                             {entry.status}
                                         </span>
                                     </td>
+
+                                    <td>{entry.approvedBy}</td> 
+
                                 </tr>
                             ))
                         )}
