@@ -82,3 +82,10 @@
   color: #888 !important;
   padding: 2rem !important;
 }
+
+/* keep the header on one line */
+
+.history-table th,
+.history-table td {
+  white-space: nowrap;
+}
