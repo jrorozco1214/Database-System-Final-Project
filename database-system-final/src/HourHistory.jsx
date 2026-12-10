@@ -55,6 +55,7 @@ export default function HourHistory({ UserID }) {
                     const end = new Date(`${r.endDate}T00:00:00`);
                     return {
                         key: `pto-${r.requestId}`,
+                        requestId: r.requestId,   // needed to cancel it
                         type: r.typeRequested ?? 'PTO',
                         sortTime: start.getTime(),
                         date: r.startDate === r.endDate
@@ -79,6 +80,20 @@ export default function HourHistory({ UserID }) {
 
         fetchHourHistory();
     }, [UserID]);
+
+    // Cancel (delete) one of your own pending time-off requests
+    const cancelRequest = async (entry) => {
+        if (!window.confirm(`Cancel your ${entry.type} request for ${entry.date}?`)) return;
+        try {
+            await axios.delete(`${baseUrl}/RequestTimeOff/${entry.requestId}`, {
+                params: { employeeId: UserID?.employeeId },
+            });
+            setHourLogs((logs) => logs.filter((l) => l.key !== entry.key));
+        } catch (error) {
+            console.error('Failed to cancel request:', error);
+            alert(error.response?.data?.error ?? 'Could not cancel request.');
+        }
+    };
 
     // 4. FILTERED ROWS & TOTAL HOURS CALCULATION
     const filteredLogs = hourLogs.filter((entry) =>
@@ -127,12 +142,13 @@ export default function HourHistory({ UserID }) {
                             <th>Total</th>
                             <th>Status</th>
                             <th>Approved By</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
                         {filteredLogs.length === 0 ? (
                             <tr>
-                                <td colSpan={7} className="empty-row">
+                                <td colSpan={8} className="empty-row">
                                     No hour entries found for "{statusFilter}".
                                 </td>
                             </tr>
@@ -161,7 +177,13 @@ export default function HourHistory({ UserID }) {
                                     </td>
 
                                     <td className="nowrap">{entry.approvedBy}</td>
-
+                                    <td>
+                                        {entry.type !== 'Shift' && entry.status === 'Pending' && (
+                                            <button type="button" className="cancel-btn" onClick={() => cancelRequest(entry)}>
+                                                Cancel
+                                            </button>
+                                        )}
+                                    </td>
                                 </tr>
                             ))
                         )}

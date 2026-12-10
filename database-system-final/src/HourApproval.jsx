@@ -26,7 +26,10 @@ export default function HourApproval({UserID}) {
 
             const hours = hoursRes.data.Pending.map((r) => ({
                 key: `hours-${r.recordId}`, // unique row key 
-                id: r.recordId,             
+                id: r.recordId, 
+                Date: new Date(r.clockIn * 1000).toLocaleDateString(),   // day the shift was worked
+                sortTime: r.clockIn * 1000, 
+                RequestedOn: '—',   // TimeRecord has no submitted date           
                 kind: 'hours',
                 Name: `${r.firstName} ${r.lastName}${r.employeeId === supervisorId ? ' (you)' : ''}`,
                 Type: 'Work Hours',
@@ -37,6 +40,14 @@ export default function HourApproval({UserID}) {
                 return {
                     key: `pto-${r.requestId}`,  // unique row key
                     id: r.requestId,
+                    // Day(s) off: "YYYY-MM-DD"; T00:00:00 = local midnight
+                    Date: r.startDate === r.endDate
+                        ? new Date(`${r.startDate}T00:00:00`).toLocaleDateString()
+                        : `${new Date(`${r.startDate}T00:00:00`).toLocaleDateString()} – ${new Date(`${r.endDate}T00:00:00`).toLocaleDateString()}`,
+                    sortTime: new Date(`${r.startDate}T00:00:00`).getTime(),
+                    RequestedOn: r.dateRequested
+                        ? new Date(`${r.dateRequested}T00:00:00`).toLocaleDateString()
+                        : '—',
                     kind: 'pto',
                     Name: `${r.firstName} ${r.lastName}${r.employeeId === supervisorId ? ' (you)' : ''}`,
                     Type: r.typeRequested ?? 'PTO',
@@ -44,8 +55,8 @@ export default function HourApproval({UserID}) {
                 };
             });
 
-            setEmployeeLogs([...hours, ...pto]);
-        } catch (error) {
+            setEmployeeLogs([...hours, ...pto].sort((a, b) => a.sortTime - b.sortTime));  
+            } catch (error) {
             console.error('Failed to load pending approvals:', error);
         }
     };
@@ -79,6 +90,8 @@ export default function HourApproval({UserID}) {
                     <thead>
                         <tr>
                             <th>Name</th>
+                            <th className="nowrap">Requested Date</th>
+                            <th className="nowrap">Requested On</th>
                             <th>Type</th>
                             <th>Total</th>
                             <th></th>
@@ -89,12 +102,14 @@ export default function HourApproval({UserID}) {
                         {/* this is where the table displays its info */}
                         {employeeLogs.length === 0 ? (
                             <tr>
-                                <td colSpan={5}>No pending approvals.</td>
+                                <td colSpan={7}>No pending approvals.</td>
                             </tr>
                         ) : (
                             employeeLogs.map((entry) => (
                                 <tr key={entry.key}>
                                     <td>{entry.Name}</td>
+                                    <td>{entry.Date}</td>
+                                    <td>{entry.RequestedOn}</td>
                                     <td>{entry.Type}</td>
                                     <td>{entry.Total}</td>
                                     <td><button type="button" onClick={() => decide(entry, 'Approved')}>Approve</button></td>

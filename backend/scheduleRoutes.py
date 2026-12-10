@@ -1,7 +1,7 @@
 from flask import Blueprint, request
 from models import db, Schedule, format_Schedule, Employee, Department
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy import or_
+from sqlalchemy import or_, func, cast, Time
 
 scheduleAPI = Blueprint('schedule', __name__)
 
@@ -157,4 +157,46 @@ def getDepartmentSchedule(employeeId):
     return {"Schedule": [
         {**format_Schedule(s), "firstName": first, "lastName": last}
         for s, first, last in rows
+    ]}
+
+# Report: scheduled coverage per day in the supervisor's department(s)
+# GET /Reports/coverage/<supervisorId>?start=YYYY-MM-DD&end=YYYY-MM-DD
+@scheduleAPI.route('/Reports/coverage/<int:supervisorId>', methods = ['GET'])
+def reportScheduleCoverage(supervisorId):
+
+    start = request.args.get("start")
+    end = request.args.get("end")
+    if not start or not end or end < start:
+        return {"error": "start and end (YYYY-MM-DD) are required, and end must not be before start"}, 400
+
+    # "HH:MM" text -> time, end - start -> interval, interval -> seconds -> hours
+    shiftHours = func.extract('epoch', cast(Schedule.endTime, Time) - cast(Schedule.startTime, Time)) / 3600
+    scheduledHours = func.sum(shiftHours).label("scheduledHours")
+
+    rows = db.session.execute(
+        db.select(Schedule.date,
+                  func.count(Schedule.scheduleId).label("shifts"),
+                  func.count(func.distinct(Schedule.employeeId)).label("employees"),
+                  scheduledHours,
+                  func.min(Schedule.startTime).label("firstStart"),
+                  func.max(Schedule.endTime).label("lastEnd"))
+          .join(Employee, Schedule.employeeId == Employee.employeeId)
+          .join(Department, Employee.departmentId == Department.departmentId)
+          .where(Department.supervisorId == supervisorId,
+                 Schedule.date >= start,
+                 Schedule.date <= end)
+          .group_by(Schedule.date)
+          .order_by(Schedule.date)
+    ).all()
+
+    return {"Report": [
+        {
+            "date": r.date,
+            "shifts": r.shifts,
+            "employees": r.employees,
+            "scheduledHours": round(float(r.scheduledHours or 0), 2),
+            "firstStart": r.firstStart,
+            "lastEnd": r.lastEnd,
+        }
+        for r in rows
     ]}

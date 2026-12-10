@@ -2,7 +2,7 @@ from flask import Blueprint, request
 from datetime import date
 from models import db, timeRecord, format_Time_Record, Employee, Department, requestTimeOff
 from sqlalchemy.orm import aliased
-
+from sqlalchemy import func
 
 timeRecordAPI = Blueprint('timeRecord', __name__)
 
@@ -153,3 +153,41 @@ def getPayHistory(employeeId):
             for p in pto
         ],
     }
+
+# Report: approved hours and pay per employee in the supervisor's department(s) for a period
+# GET /Reports/hours/<supervisorId>?from=<Unix seconds>&to=<Unix seconds>
+@timeRecordAPI.route('/Reports/hours/<int:supervisorId>', methods = ['GET'])
+def reportHoursAndPay(supervisorId):
+
+    start = request.args.get("from", type = float)
+    end = request.args.get("to", type = float)
+    if start is None or end is None or end <= start:
+        return {"error": "from and to (Unix seconds) are required, and to must be after from"}, 400
+
+    hours = (timeRecord.clockOut - timeRecord.clockIn) / 3600          # hours per shift
+    totalHours = func.sum(hours).label("totalHours")
+    totalPay = func.sum(hours * timeRecord.sessionRate).label("totalPay")   # each shift at its own rate
+
+    rows = db.session.execute(
+        db.select(Employee.employeeId, Employee.firstName, Employee.lastName,
+                  func.count(timeRecord.recordId).label("shifts"), totalHours, totalPay)
+          .join(timeRecord, timeRecord.employeeId == Employee.employeeId)
+          .join(Department, Employee.departmentId == Department.departmentId)
+          .where(Department.supervisorId == supervisorId,
+                 timeRecord.status == "Approved",
+                 timeRecord.clockIn >= start,
+                 timeRecord.clockIn < end)
+          .group_by(Employee.employeeId, Employee.firstName, Employee.lastName)
+          .order_by(totalPay.desc())
+    ).all()
+
+    return {"Report": [
+        {
+            "employeeId": r.employeeId,
+            "name": f"{r.firstName} {r.lastName}",
+            "shifts": r.shifts,
+            "totalHours": round(float(r.totalHours), 2),
+            "totalPay": round(float(r.totalPay or 0), 2),
+        }
+        for r in rows
+    ]}

@@ -2,6 +2,7 @@ from datetime import date
 from flask import Blueprint, request
 from models import db, requestTimeOff, format_Request_Time_Off, Employee, Department
 from sqlalchemy.orm import aliased
+from sqlalchemy import func
 
 requestTimeOffAPI = Blueprint('requestTimeOff', __name__)
 
@@ -113,3 +114,60 @@ def getEmployeeTimeOff(employeeId):
         }
         for r, first, last in rows
     ]}
+
+# Report: time off per type in the supervisor's department(s), for one status
+# GET /Reports/timeoff/<supervisorId>?status=Approved|Pending|Denied
+@requestTimeOffAPI.route('/Reports/timeoff/<int:supervisorId>', methods = ['GET'])
+def reportTimeOffByType(supervisorId):
+
+    status = request.args.get("status", "Approved")
+    if status not in ("Approved", "Pending", "Denied"):
+        return {"error": "status must be Approved, Pending, or Denied"}, 400
+
+    totalHours = func.sum(requestTimeOff.hoursRequested).label("totalHours")
+
+    rows = db.session.execute(
+        db.select(requestTimeOff.typeRequested,
+                  func.count(requestTimeOff.requestId).label("requests"),
+                  func.count(func.distinct(requestTimeOff.employeeId)).label("employees"),
+                  totalHours,
+                  func.avg(requestTimeOff.hoursRequested).label("avgHours"))
+          .join(Employee, requestTimeOff.employeeId == Employee.employeeId)
+          .join(Department, Employee.departmentId == Department.departmentId)
+          .where(Department.supervisorId == supervisorId,
+                 requestTimeOff.status == status)
+          .group_by(requestTimeOff.typeRequested)
+          .order_by(totalHours.desc())
+    ).all()
+
+    return {"Report": [
+        {
+            "type": r.typeRequested,
+            "requests": r.requests,
+            "employees": r.employees,
+            "totalHours": round(float(r.totalHours or 0), 2),
+            "avgHours": round(float(r.avgHours or 0), 2),
+        }
+        for r in rows
+    ]}
+
+# Employee cancels (deletes) their own time-off request while it is still Pending
+# DELETE /RequestTimeOff/<requestId>?employeeId=<id>
+@requestTimeOffAPI.route('/RequestTimeOff/<int:requestId>', methods = ['DELETE'])
+def cancelTimeOff(requestId):
+
+    employeeId = request.args.get("employeeId", type = int)
+    if employeeId is None:
+        return {"error": "employeeId is required"}, 400
+
+    timeOff = db.get_or_404(requestTimeOff, requestId)
+
+    if timeOff.employeeId != employeeId:
+        return {"error": "You can only cancel your own requests"}, 403
+    if timeOff.status != "Pending":
+        return {"error": f"Only pending requests can be cancelled (this one is {timeOff.status})"}, 409
+
+    db.session.delete(timeOff)
+    db.session.commit()
+
+    return {"deleted": requestId}
