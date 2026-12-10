@@ -12,13 +12,22 @@ function localDateKey(d) {
     return `${y}-${m}-${day}`;
 }
 
+
+const MAX_DAYS = 14;   // longest custom range; every day gets its own labeled bar
+
+// "2026-12-01", 13 -> "2026-12-14" (local dates, no UTC shift)
+function addDays(dateStr, n) {
+    const d = new Date(`${dateStr}T00:00:00`);
+    d.setDate(d.getDate() + n);
+    return localDateKey(d);
+}
+
 export default function PayGraph({ UserID }) {
-    // Default to current month range
+    // Default to the last 2 weeks (14 days including today)
     const today = new Date();
-    const firstOfMonth = localDateKey(new Date(today.getFullYear(), today.getMonth(), 1));
     const todayStr = localDateKey(today);
 
-    const [startDate, setStartDate] = useState(firstOfMonth);
+    const [startDate, setStartDate] = useState(addDays(todayStr, -(MAX_DAYS - 1)));
     const [endDate, setEndDate] = useState(todayStr);
     const [currentRate, setCurrentRate] = useState(null);   // display only, not used for pay
     const [payRecords, setPayRecords] = useState([]);       // [{ date: 'YYYY-MM-DD', pay: number }]
@@ -48,8 +57,8 @@ export default function PayGraph({ UserID }) {
             .catch((error) => console.error('Failed to load pay history:', error));
     }, [UserID]);
 
-    //Decide whether to group by 'day', 'month', or 'year' based on range length
-    const { bucketMode, buckets, totalPay } = useMemo(() => {
+// Group by day (≤ 62 days), week (≤ 120), month (≤ 2 years), or year.
+        const { bucketMode, buckets, totalPay } = useMemo(() => {
         if (!startDate || !endDate) {
             return { bucketMode: 'day', buckets: [], totalPay: 0 };
         }
@@ -63,17 +72,19 @@ export default function PayGraph({ UserID }) {
 
         const diffDays = Math.max(1, Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1);
         
+        // Day view is capped at 14 days; longer ranges only come from the year presets
         let mode = 'day';
         if (diffDays > 730) {
             mode = 'year';
-        } else if (diffDays > 62) {
+        } else if (diffDays > MAX_DAYS) {
             mode = 'month';
         }
 
         const bucketMap = new Map();
 
-        // Pre-populate empty buckets accross the selected range so quiet periods still show
         const cursor = new Date(start);
+
+        // Pre-populate empty buckets accross the selected range so quiet periods still show
         while (cursor <= end) {
             let key;
             let label;
@@ -141,8 +152,10 @@ export default function PayGraph({ UserID }) {
         const now = new Date();
         const end = localDateKey(now);
 
-        if (preset === 'month') {
-            setStartDate(localDateKey(new Date(now.getFullYear(), now.getMonth(), 1)));
+        if (preset === '2weeks') {
+            const s = new Date(now);
+            s.setDate(now.getDate() - 13);   // today + previous 13 days = 14 days
+            setStartDate(localDateKey(s));
         } else if (preset === 'year') {
             setStartDate(localDateKey(new Date(now.getFullYear(), 0, 1)));
         } else if (preset === '5years') {
@@ -150,8 +163,32 @@ export default function PayGraph({ UserID }) {
         }
         setEndDate(end);
     };
+    
+        // From changed: keep the window between 1 and 14 days by pulling To in if needed
+    const changeStart = (value) => {
+        setStartDate(value);
+        if (endDate < value || endDate > addDays(value, MAX_DAYS - 1)) {
+            setEndDate(addDays(value, MAX_DAYS - 1));
+        }
+    };
+
+    // To changed: the input's min/max already limit it, but typed dates are clamped too
+    const changeEnd = (value) => {
+        const maxEnd = addDays(startDate, MAX_DAYS - 1);
+        if (value < startDate) setEndDate(startDate);
+        else if (value > maxEnd) setEndDate(maxEnd);
+        else setEndDate(value);
+    };
+
+    // Move the whole window back (-1) or forward (+1) by 14 days
+    const shiftWindow = (direction) => {
+        setStartDate(addDays(startDate, direction * MAX_DAYS));
+        setEndDate(addDays(endDate, direction * MAX_DAYS));
+    };
 
     const maxAmount = Math.max(...buckets.map((b) => b.amount), 1);
+    // At most 14 bars in any view, so every bar gets a label
+    const labelEvery = Math.ceil(buckets.length / 14);
     const chartHeight = 220;
     const barWidth = Math.max(18, Math.min(54, Math.floor(640 / Math.max(buckets.length, 1)) - 10));
     const gap = 10;
@@ -173,7 +210,7 @@ export default function PayGraph({ UserID }) {
                         id="pay-start-date"
                         type="date"
                         value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)}
+                        onChange={(e) => changeStart(e.target.value)}
                     />
                 </div>
 
@@ -183,13 +220,15 @@ export default function PayGraph({ UserID }) {
                         id="pay-end-date"
                         type="date"
                         value={endDate}
-                        onChange={(e) => setEndDate(e.target.value)}
+                        min={startDate}
+                        max={addDays(startDate, MAX_DAYS - 1)}
+                        onChange={(e) => changeEnd(e.target.value)}
                     />
                 </div>
 
                 <div className="preset-buttons">
-                    <button type="button" className="preset-btn" onClick={() => applyPreset('month')}>
-                        This Month
+                    <button type="button" className="preset-btn" onClick={() => applyPreset('2weeks')}>
+                        Last 2 Weeks
                     </button>
                     <button type="button" className="preset-btn" onClick={() => applyPreset('year')}>
                         This Year
@@ -198,6 +237,18 @@ export default function PayGraph({ UserID }) {
                         Last 5 Years
                     </button>
                 </div>
+
+                {/* Step through time in 2-week windows (only in the daily view) */}
+                {bucketMode === 'day' && (
+                    <div className="window-nav">               
+                        <button type="button" className="preset-btn" onClick={() => shiftWindow(-1)}>
+                            ◀ Previous 2 Weeks
+                        </button>
+                        <button type="button" className="preset-btn" onClick={() => shiftWindow(1)}>
+                            Next 2 Weeks ▶
+                        </button>
+                    </div>
+                )}
             </div>
 
             <div className="pay-summary-bar">
@@ -211,7 +262,7 @@ export default function PayGraph({ UserID }) {
                     </strong>
                 </div>
             </div>
-            
+
             {currentRate === 0 && (
                 <p className="rate-warning">No hourly rate set — ask your supervisor.</p>
             )}
@@ -257,7 +308,7 @@ export default function PayGraph({ UserID }) {
                                         fill={bucket.amount > 0 ? '#ffffff' : '#2a2a2a'}
                                         rx="2"
                                     />
-                                    {bucket.amount > 0 && (
+                                  {bucket.amount > 0 && labelEvery === 1 && (
                                         <text
                                             x={x + barWidth / 2}
                                             y={y - 6}
@@ -277,7 +328,7 @@ export default function PayGraph({ UserID }) {
                                         fontSize="10"
                                         fontFamily="monospace"
                                     >
-                                        {bucket.label}
+                                        {idx % labelEvery === 0 ? bucket.label : ''}                                    
                                     </text>
                                 </g>
                             );  

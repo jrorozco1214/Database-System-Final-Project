@@ -157,3 +157,10 @@
   color: #f6c96b;
   font-size: 0.85rem;
 }
+
+.window-nav {
+  width: 100%;              /* own row inside the range-controls flex container */
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
