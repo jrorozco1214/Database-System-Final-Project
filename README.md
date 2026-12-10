@@ -1,7 +1,7 @@
 # Database-System-Final-Project
 This project utilized React as the front-end, backend uses Python Flask with SQLALCHEMY, and the database uses PostgreSQL. These are set to change
 
-##How to setup
+## How to setup
 1) Please make sure that you have Node JS installed, run `npm install` and it will give you all the packages and run `npm run dev` and now you can view webpage
 2) Please make sure that you have Virutal Python Environment, and install Python Flask by running `pip install Flask` and install SQLALCHEMY in order to allow for the endpoints to work properly by running `pip install sqlalchemy`
 3) Please install Axios as this will allow for your request to be sent from the frontend to backend and vice versa `npm install axios`
@@ -17,4 +17,11 @@ VALUES
     ('Sales', NULL),
     ('Marketing', NULL);
 ```
+9) And in order for a SuperVisor to be able to view the Supervisor Tabs when an account has been created a query would need to be made and that would be 
+```
+SELECT "Department"
+SET "supervisorId" = 1
+WHERE "deperatmentName" = 'Human Resources'
+```
+**REMINDER AN ACCOUNT NEEDS TO BE CREATED IN ORDER FOR THIS QUERY TO WORK**
 
