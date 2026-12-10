@@ -150,3 +150,24 @@ def reportTimeOffByType(supervisorId):
         }
         for r in rows
     ]}
+
+# Employee cancels (deletes) their own time-off request while it is still Pending
+# DELETE /RequestTimeOff/<requestId>?employeeId=<id>
+@requestTimeOffAPI.route('/RequestTimeOff/<int:requestId>', methods = ['DELETE'])
+def cancelTimeOff(requestId):
+
+    employeeId = request.args.get("employeeId", type = int)
+    if employeeId is None:
+        return {"error": "employeeId is required"}, 400
+
+    timeOff = db.get_or_404(requestTimeOff, requestId)
+
+    if timeOff.employeeId != employeeId:
+        return {"error": "You can only cancel your own requests"}, 403
+    if timeOff.status != "Pending":
+        return {"error": f"Only pending requests can be cancelled (this one is {timeOff.status})"}, 409
+
+    db.session.delete(timeOff)
+    db.session.commit()
+
+    return {"deleted": requestId}

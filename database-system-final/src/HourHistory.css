@@ -152,3 +152,18 @@
 .pto-cell {
   text-align: center;   /* centered across both clock columns */
 }
+
+.cancel-btn {
+  padding: 0.25rem 0.6rem;
+  background: transparent;
+  color: #fc8181;
+  border: 1px solid #fc8181;
+  border-radius: 3px;
+  font-family: monospace;
+  cursor: pointer;
+}
+
+.cancel-btn:hover {
+  background: #fc8181;
+  color: #121212;
+}
