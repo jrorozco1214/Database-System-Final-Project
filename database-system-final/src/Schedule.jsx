@@ -77,7 +77,7 @@ export default function Schedule({ UserID }) {
                     Scheduled Shifts: <strong>{filteredShifts.length}</strong>
                 </span>
                 <span>
-                    Total Hours: <strong>{totalScheduledHours} hrs</strong>
+                    Total Hours: <strong>{totalScheduledHours.toFixed(2)} hrs</strong>
                 </span>
             </div>
 
@@ -102,7 +102,7 @@ export default function Schedule({ UserID }) {
                                     <td>{shift.date}</td>
                                     <td>{dayName(shift.date)}</td>
                                     <td>{toDisplayTime(shift.startTime)} - {toDisplayTime(shift.endTime)}</td>
-                                    <td>{shiftHours(shift.startTime, shift.endTime)}</td>
+                                    <td>{shiftHours(shift.startTime, shift.endTime).toFixed(2)}</td>
                                 </tr>
                             ))}
                         </tbody>
