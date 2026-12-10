@@ -9,7 +9,7 @@ This project utilized React as the front-end, backend uses Python Flask with SQL
 5) In App.py, on line 23 please put in your credentials from your database setup
 6) Run `flask python`, and run `from app import db`, and after run `db.create_all()` this will populate the database with the tables
 7) How to run the overall program you will open two seperate terminals and run `npm run dev` and `flask run`, and this will allow you view the Frontend and run the Backend
-8) Before you create an account you have to populate the Department Table with the Departments that you would like and the query would be
+8) Before you create an account you have to populate the Department Table with the Departments that you would like and the query would be:
 ``` INSERT INTO "Department" ("departmentName", "supervisorId")
 VALUES
     ('Human Resources', NULL),
@@ -17,7 +17,7 @@ VALUES
     ('Sales', NULL),
     ('Marketing', NULL);
 ```
-9) And in order for a SuperVisor to be able to view the Supervisor Tabs when an account has been created a query would need to be made and that would be 
+9) And in order for a SuperVisor to be able to view the Supervisor Tabs when an account has been created a query would need to be made in order to assign that Supervisor to a Department and that would be: 
 ```
 SELECT "Department"
 SET "supervisorId" = 1
