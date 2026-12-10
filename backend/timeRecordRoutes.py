@@ -1,6 +1,6 @@
 from flask import Blueprint, request
 from datetime import date
-from models import db, timeRecord, format_Time_Record, Employee, Department
+from models import db, timeRecord, format_Time_Record, Employee, Department, requestTimeOff
 from sqlalchemy.orm import aliased
 
 
@@ -11,11 +11,16 @@ timeRecordAPI = Blueprint('timeRecord', __name__)
 def getTimeRecordGen():
 
     timeRecordDescription = request.json
+        
+    # Look up the employee by primary key (unique) to read their current rate
+    employee = db.get_or_404(Employee, timeRecordDescription["employeeId"])
 
     timeRecordObj = timeRecord(clockIn = timeRecordDescription["clockIn"],
                                clockOut = timeRecordDescription["clockOut"],
                                employeeId = timeRecordDescription["employeeId"],
-                               status = "Pending") # every new entry will start pending
+                               status = "Pending", # every new entry will start pending
+                               sessionRate = employee.hourlyRate) # lock in the current rate for each session
+    
     # approverId and scheduleId will stay NULL until a supervisor acts
     
     # employeeId = timeRecordDescription["employeeId"]
@@ -101,3 +106,50 @@ def decideTimeRecord(recordId):
     db.session.commit()
 
     return format_Time_Record(record)
+
+# Everything the pay graph needs for one employee: approved shifts and approved PTO,
+# each with the rate locked in when it was created (sessionRate)
+@timeRecordAPI.route('/Pay/<int:employeeId>', methods = ['GET'])
+def getPayHistory(employeeId):
+
+    employee = db.get_or_404(Employee, employeeId)
+
+    shifts = db.session.scalars(
+        db.select(timeRecord)
+          .where(timeRecord.employeeId == employeeId,
+                 timeRecord.status == "Approved")
+          .order_by(timeRecord.clockIn)
+    ).all()
+
+    pto = db.session.scalars(
+        db.select(requestTimeOff)
+          .where(requestTimeOff.employeeId == employeeId,
+                 requestTimeOff.status == "Approved")
+          .order_by(requestTimeOff.startDate)
+    ).all()
+
+    # Records created before sessionRate existed fall back to the current rate
+    def rateFor(record):
+        return record.sessionRate if record.sessionRate is not None else employee.hourlyRate
+
+    return {
+        "currentRate": employee.hourlyRate,
+        "shifts": [
+            {
+                "recordId": s.recordId,
+                "clockIn": s.clockIn,      # Unix seconds; the frontend converts to a local date
+                "clockOut": s.clockOut,
+                "sessionRate": rateFor(s),
+            }
+            for s in shifts
+        ],
+        "pto": [
+            {
+                "requestId": p.requestId,
+                "startDate": p.startDate,  # PTO pay is counted on its start date
+                "hoursRequested": p.hoursRequested,
+                "sessionRate": rateFor(p),
+            }
+            for p in pto
+        ],
+    }

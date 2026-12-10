@@ -147,3 +147,20 @@
   padding: 2rem 1rem;
   margin: 0;
 }
+
+.rate-warning {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #b7791f;
+  border-radius: 3px;
+  background: #2a2112;
+  color: #f6c96b;
+  font-size: 0.85rem;
+}
+
+.window-nav {
+  width: 100%;              /* own row inside the range-controls flex container */
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}

@@ -15,41 +15,63 @@ export default function HourHistory({ UserID }) {
     // change state from mock data to empty list, mock data below
     const [hourLogs, setHourLogs] = useState([]);
 
-/** const [hourLogs, /*setHourLogs*//*] = useState([
-        { id: 1, date: '2026-11-16', clockIn: '8:00 AM', clockOut: '4:30 PM', total: 8.5, status: 'Approved' },
-        { id: 2, date: '2026-11-17', clockIn: '8:15 AM', clockOut: '4:45 PM', total: 8.5, status: 'Pending' },
-        { id: 3, date: '2026-11-18', clockIn: '9:00 AM', clockOut: '1:00 PM', total: 4.0, status: 'Pending' },
-    ]);
-**/
     // 3. LOAD EMPLOYEE HOUR HISTORY FROM FLASK BACKEND
     useEffect(() => {
         const fetchHourHistory = async () => {
             try {
-                // first version below
-                // const employeeId = UserID?.id;
-                // if (!employeeId) return;
-                // const response = await axios.get(`${baseUrl}/Timesheet/Employee/${employeeId}`);
-                // setHourLogs(response.data);
-
                 const employeeId = UserID?.employeeId;
                 if (!employeeId) return;
 
-                const response = await axios.get(`${baseUrl}/TimeRecord/${employeeId}`);
+                // Load shifts and PTO requests in parallel
+                const [hoursRes, ptoRes] = await Promise.all([
+                    axios.get(`${baseUrl}/TimeRecord/${employeeId}`),
+                    axios.get(`${baseUrl}/RequestTimeOff/employee/${employeeId}`),
+                ]);
 
-                // clockIn/clockOut are Unix seconds (Float column), so convert for display
-                const rows = response.data["Employee Time"].map((r) => {
+                const approverLabel = (r) =>
+                    r.approverName ? `${r.approverName}${r.selfApproved ? ' (self)' : ''}` : '—';
+
+                // Shifts: clockIn/clockOut are Unix seconds
+                const shiftRows = hoursRes.data["Employee Time"].map((r) => {
                     const inTime = new Date(r.clockIn * 1000);
                     const outTime = new Date(r.clockOut * 1000);
                     return {
-                        id: r.recordId,
+                        key: `shift-${r.recordId}`,   // shift and PTO ids can collide, so prefix them
+                        type: 'Shift',
+                        sortTime: inTime.getTime(),
                         date: inTime.toLocaleDateString(),
                         clockIn: inTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
                         clockOut: outTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
-                        total: (r.clockOut - r.clockIn) / 3600,   // seconds → hours
+                        total: (r.clockOut - r.clockIn) / 3600,
                         status: r.status ?? 'Pending',
-                        approvedBy: r.approverName ? `${r.approverName}${r.selfApproved ? ' (self)' : ''}` : '—',                    };
+                        approvedBy: approverLabel(r),
+                        notes: '—',
+                    };
                 });
-                setHourLogs(rows);
+
+                // PTO: dates are "YYYY-MM-DD"; T00:00:00 = local midnight
+                const ptoRows = ptoRes.data["Time Off"].map((r) => {
+                    const start = new Date(`${r.startDate}T00:00:00`);
+                    const end = new Date(`${r.endDate}T00:00:00`);
+                    return {
+                        key: `pto-${r.requestId}`,
+                        type: r.typeRequested ?? 'PTO',
+                        sortTime: start.getTime(),
+                        date: r.startDate === r.endDate
+                            ? start.toLocaleDateString()
+                            : `${start.toLocaleDateString()} – ${end.toLocaleDateString()}`,
+                        clockIn: '—',
+                        clockOut: '—',
+                        total: r.hoursRequested ?? 0,
+                        status: r.status ?? 'Pending',
+                        approvedBy: approverLabel(r),
+                        notes: r.notes ?? '—',
+                    };
+                });
+
+                // Newest first, shifts and PTO mixed together
+                setHourLogs([...shiftRows, ...ptoRows].sort((a, b) => b.sortTime - a.sortTime));
+
             } catch (error) {
                 console.error('Failed to load hour history: ', error);
             }
@@ -90,7 +112,7 @@ export default function HourHistory({ UserID }) {
                 </div>
 
                 <div className="total-badge">
-                    Total Hours: <span>{totalHours.toFixed(1)} hrs</span>
+                    Total Hours: <span>{totalHours.toFixed(2)} hrs</span>
                 </div>
             </div>
 
@@ -98,9 +120,10 @@ export default function HourHistory({ UserID }) {
                 <table className="history-table">
                     <thead>
                         <tr>
+                            <th>Type</th>
                             <th>Date</th>
-                            <th>Clock In</th>
-                            <th>Clock Out</th>
+                            <th className="clock-col">Clock In</th>
+                            <th className="clock-col">Clock Out</th>
                             <th>Total</th>
                             <th>Status</th>
                             <th>Approved By</th>
@@ -109,24 +132,35 @@ export default function HourHistory({ UserID }) {
                     <tbody>
                         {filteredLogs.length === 0 ? (
                             <tr>
-                                <td colSpan={6} className="empty-row">
+                                <td colSpan={7} className="empty-row">
                                     No hour entries found for "{statusFilter}".
                                 </td>
                             </tr>
                         ) : (
                             filteredLogs.map((entry) => (
-                                <tr key={entry.id}>
+                                <tr key={entry.key}>
+                                    <td>{entry.type}</td>
                                     <td>{entry.date}</td>
-                                    <td>{entry.clockIn}</td>
-                                    <td>{entry.clockOut}</td>
-                                    <td>{Number(entry.total).toFixed(1)}</td>
+
+                                    {entry.type === 'Shift' ? (
+                                        <>
+                                            <td className="nowrap clock-col">{entry.clockIn}</td>
+                                            <td className="nowrap clock-col">{entry.clockOut}</td>
+                                        </>
+                                    ) : (
+                                        <td colSpan={2} className="pto-cell nowrap">
+                                            {Number(entry.total) >= 8 ? '  Full day off' : '  Partial day off'}
+                                        </td>
+                                    )}
+
+                                    <td>{Number(entry.total).toFixed(2)}</td>
                                     <td>
                                         <span className={`status-pill status-${entry.status.toLowerCase()}`}>
                                             {entry.status}
                                         </span>
                                     </td>
 
-                                    <td>{entry.approvedBy}</td> 
+                                    <td className="nowrap">{entry.approvedBy}</td>
 
                                 </tr>
                             ))
