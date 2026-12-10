@@ -6,7 +6,7 @@ const baseUrl = 'http://127.0.0.1:5000';
 export default function RequestPTO({ UserID }) {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  const [reason, setReason] = useState('');
+  const [typeRequested, setTypeRequested] = useState('Vacation');
   const [hoursRequested, setHoursRequested] = useState('');
 
   const handleSubmit = async (e) => {
@@ -16,19 +16,19 @@ export default function RequestPTO({ UserID }) {
       alert('End date cannot be before start date.');
       return;
     }
-
+    
     try {
       await axios.post(`${baseUrl}/RequestTimeOff`, {
         employeeId: UserID?.employeeId,
         startDate,
         endDate,
-        typeRequested: 'PTO',
+        typeRequested,
         hoursRequested: Number(hoursRequested),
       });
       alert('PTO request submitted!');
       setStartDate('');
       setEndDate('');
-      setReason('');
+      setTypeRequested('Vacation');
       setHoursRequested('');
     } catch (error) {
       console.error('Failed to submit PTO request:', error);
@@ -76,14 +76,16 @@ export default function RequestPTO({ UserID }) {
       </div>
 
       <div className="input-group">
-        <label htmlFor="pto-reason">Reason / Notes:</label>
-        <textarea
-          id="pto-reason"
-          rows="3"
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          placeholder="Optional details for your supervisor..."
-        />
+        <label htmlFor="pto-type">Type:</label>
+        <select
+          id="pto-type"
+          value={typeRequested}
+          onChange={(e) => setTypeRequested(e.target.value)}
+        >
+          <option value="Vacation">Vacation</option>
+          <option value="Sick">Sick</option>
+          <option value="Personal">Personal</option>
+        </select>
       </div>
 
       <button type="submit" className="submit-btn">

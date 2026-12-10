@@ -17,12 +17,16 @@ def createRequestTimeOff():
     if hours is None or float(hours) <= 0:
         return {"error": "hoursRequested must be greater than 0"}, 400
 
+    typeRequested = requestTimeOffDescription.get("typeRequested")
+    if typeRequested not in ("Vacation", "Sick", "Personal"):
+        return {"error": "typeRequested must be Vacation, Sick, or Personal"}, 400
+    
     employee = db.get_or_404(Employee, requestTimeOffDescription["employeeId"])
 
     requestTimeOffObj = requestTimeOff(startDate = requestTimeOffDescription["startDate"],
                                        endDate = requestTimeOffDescription["endDate"],
                                        dateRequested = date.today().isoformat(),
-                                       typeRequested = requestTimeOffDescription["typeRequested"],
+                                       typeRequested = typeRequested,
                                        employeeId = requestTimeOffDescription["employeeId"],
                                        status = "Pending",
                                        hoursRequested = float(hours),
