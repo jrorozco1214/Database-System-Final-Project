@@ -20,7 +20,9 @@ app = Flask(__name__)
 #         "and fill in your database connection string."
 #     )
 # app.config["SQLALCHEMY_DATABASE_URI"] = db_url
-app.config["SQLALCHEMY_DATABASE_URI"] = 'postgresql://postgres:Cosmo1921!@localhost:5432/Database Class'
+
+#Here is where you would put your database
+app.config["SQLALCHEMY_DATABASE_URI"] = ''
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 
@@ -36,9 +38,6 @@ app.register_blueprint(departmentAPI)
 app.register_blueprint(requestTimeOffAPI)
 #---------------------------------------------------
 
-@app.route('/')
-def test():
-    return "hi" #this is used for the front to view?????
 
 if __name__ == "__main__":
     app.debug = True
@@ -66,7 +65,3 @@ if __name__ == "__main__":
 #this will create all the tables
 
 #to enter in the virutal environment you have to do pipenv shell
-
-#have ot use asynv() in front end method
-#have to use axios 
-#want to useeffect for fetching our data 
