@@ -33,7 +33,7 @@ export default function Schedule({ UserID }) {
         () => Number(
             filteredShifts
                 .filter((shift) => shift.employeeId === UserID?.employeeId)
-                .reduce((sum, shift) => sum + shiftHours(shift.startTime, shift.endTime), 0)
+                .reduce((sum, shift) => sum + Number(shiftHours(shift.startTime, shift.endTime)), 0)
                 .toFixed(2)
         ),
         [filteredShifts, UserID]

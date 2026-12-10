@@ -157,6 +157,7 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
                         value = {department}
                         onChange = {(e) => setDepartment(e.target.value)}
                         required>
+                            <option value="" disabled>Select a department</option>
                             {options.map((value, index) => {
                                 return (
                                     <option key={index} value={value.departmentName}>
