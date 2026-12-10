@@ -40,19 +40,24 @@ export default function CreateAccount({ onCreateAccountSuccess, onBack }) {
 
     useEffect(() => {
 
-        const fetchDepartmentId = async () => {
+    if (!department) return;
 
-            const response = await axios.get(`http://127.0.0.1:5000/Department/${department}`);
+    const fetchDepartmentId = async () => {
 
-            console.log("Department ID:", response.data["Department Id"]);
+        console.log("Made it here")
 
-            console.log(typeof(response.data["Department Id"]))
-            setDepartmentId(response.data["Department Id"]);
-        }
+        const response = await axios.get(
+            `http://127.0.0.1:5000/Department/${department}`
+        );
 
-        fetchDepartmentId();
+        console.log("Department ID:", response.data["Department Id"]);
 
-    }, [department])
+        setDepartmentId(response.data["Department Id"]);
+    }
+
+    fetchDepartmentId();
+
+}, [department])
 
 
     const handleSubmit = async (e) => {
