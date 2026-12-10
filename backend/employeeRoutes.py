@@ -161,9 +161,6 @@ def updateHourlyRate(employeeId):
     if newRate < 0:
         return {"error": "hourlyRate cannot be negative"}, 400
 
-    if employeeId == supervisorId:
-        return {"error": "You cannot change your own rate"}, 403
-
     employee = db.get_or_404(Employee, employeeId)
 
     # Only the supervisor of this employee's department may change the rate
