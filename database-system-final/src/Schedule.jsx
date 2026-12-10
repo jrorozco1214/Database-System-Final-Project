@@ -28,9 +28,15 @@ export default function Schedule({ UserID }) {
         })
     }, [shifts, filterMode]);
 
+    //Used AI for this last part but it will get your total 
     const totalScheduledHours = useMemo(
-        () => filteredShifts.reduce((sum, shift) => sum + shiftHours(shift.startTime, shift.endTime), 0),
-        [filteredShifts]
+        () => Number(
+            filteredShifts
+                .filter((shift) => shift.employeeId === UserID?.employeeId)
+                .reduce((sum, shift) => sum + shiftHours(shift.startTime, shift.endTime), 0)
+                .toFixed(2)
+        ),
+        [filteredShifts, UserID]
     );
 
     

@@ -29,7 +29,7 @@ export function toDisplayTime(hhmm) {
 export function shiftHours(start, end) {
     const [sh, sm] = start.split(':').map(Number);
     const [eh, em] = end.split(':').map(Number);
-    return ((eh * 60 + em) - (sh * 60 + sm)) / 60;
+    return (((eh * 60 + em) - (sh * 60 + sm)) / 60).toFixed(2);
 }
 
 // E.g. "2026-12-09" -> "Wed" (T00:00:00 = local midnight, not UTC)
