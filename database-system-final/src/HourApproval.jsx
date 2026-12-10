@@ -39,7 +39,7 @@ export default function HourApproval({UserID}) {
                     id: r.requestId,
                     kind: 'pto',
                     Name: `${r.firstName} ${r.lastName}${r.employeeId === supervisorId ? ' (you)' : ''}`,
-                    Type: 'PTO',
+                    Type: r.typeRequested ?? 'PTO',
                     Total: r.hoursRequested != null ? Number(r.hoursRequested).toFixed(2) : '-', // if no hours were saved show a dash opposed to just being blank
                 };
             });
