@@ -63,8 +63,13 @@ export default function App() {
     console.log("the user data");
     console.log(userData);
 
-    const data = await axios.post('http://127.0.0.1:5000/Employee', userData)
-
+    try {
+      await axios.post('http://127.0.0.1:5000/Employee', userData)
+    } catch (err) {
+      alert('Could not create account. That username may already be taken.')
+      return
+    }
+    
     setRegisteredUser(userData); // Save the name and details! dont think this is needed
     console.log('Account created successfully! Please log in.');
     setRegisteredUser(userData);
