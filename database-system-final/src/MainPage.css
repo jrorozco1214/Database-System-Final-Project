@@ -3,24 +3,26 @@
   justify-content: center;
   align-items: center;
   height: 100vh;
-  background-color: #1a202c;
+  background-color: #000000;
   font-family: Arial, sans-serif;
   margin: 0;
 }
 
-.main-form {
-  background-color: #2d3748;
+.main-card {
+  background-color: #1a1a1a;
   padding: 40px;
+  border: 2px solid #ffffff;
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
   width: 380px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  color: #ffffff;
 }
 
-.main-form h2 {
+.main-card h2 {
   color: #ffffff;
   margin: 0 0 5px 0;
   font-size: 2.2rem;
@@ -28,7 +30,7 @@
 }
 
 .main-subtitle {
-  color: #a0aec0;
+  color: #ffffff;
   font-size: 0.95rem;
   margin-bottom: 25px;
 }
@@ -43,9 +45,9 @@
 .main-btn {
   width: 100%;
   padding: 12px;
-  background-color: #3182ce;
-  color: white;
-  border: none;
+  background-color: #333333;
+  color: #ffffff;
+  border: 1px solid #ffffff;
   border-radius: 4px;
   font-size: 1rem;
   font-weight: bold;
@@ -54,13 +56,5 @@
 }
 
 .main-btn:hover {
-  background-color: #2b6cb0;
-}
-
-.main-btn.secondary-btn {
-  background-color: #4a5568;
-}
-
-.main-btn.secondary-btn:hover {
-  background-color: #2d3748;
+  background-color: #555555;
 }
