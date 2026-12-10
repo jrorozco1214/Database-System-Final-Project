@@ -185,7 +185,7 @@ export default function SupervisorSchedule({ UserID }) {
                                         <td>{shift.date}</td>
                                         <td>{dayName(shift.date)}</td>
                                         <td>{toDisplayTime(shift.startTime)} - {toDisplayTime(shift.endTime)}</td>
-                                        <td>{shiftHours(shift.startTime, shift.endTime).toFixed(2)}</td>
+                                        <td>{Number(shiftHours(shift.startTime, shift.endTime)).toFixed(2)}</td>
                                         {editMode && (
                                             <td>
                                                 <button type="button" onClick={() => startEdit(shift)}>Edit</button>
