@@ -1,5 +1,5 @@
 # Database-System-Final-Project
-This project utilized React as the front-end, backend uses Python Flask with SQLALCHEMY, and the database uses PostgreSQL. These are set to change
+This project utilized React as the front-end, backend uses Python Flask with SQLALCHEMY, and the database uses PostgreSQL
 
 ## How to setup
 1) Please make sure that you have **Node JS installed**, run `npm install` and it will give you all the packages and run `npm run dev` and now you can view webpage
